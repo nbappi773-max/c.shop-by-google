@@ -7,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   Cpu,
-  CreditCard,
   FileText,
   FolderSearch,
   HelpCircle,
@@ -24,6 +23,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { GlobalSettings, Language, Plan } from '../types/cshop';
+import { PricingPlansCarousel } from './PricingPlansCarousel';
 import {
   DEFAULT_PAYMENT_METHODS,
   DEFAULT_SYSTEM_TEMPLATES,
@@ -33,6 +33,13 @@ import {
 } from '../lib/seedDefaults';
 
 export type LandingDetailPageId = 'tools' | 'workspace' | 'pricing' | 'support';
+
+const MFS_LOGOS: Record<string, string> = {
+  bkash: '/mfs/bkash.svg',
+  nagad: '/mfs/nagad.svg',
+  upay: '/mfs/upay.svg',
+  rocket: '/mfs/rocket.svg',
+};
 
 interface LandingDetailPagesProps {
   page: LandingDetailPageId;
@@ -486,146 +493,14 @@ export const LandingDetailPages: React.FC<LandingDetailPagesProps> = ({
           </div>
 
           {/* Plan Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {activePlans.map((plan) => {
-              const isPro = plan.id === 'pro';
-              const price = billingDuration === '6m' ? plan.price6m : plan.price1y;
-              const months = billingDuration === '6m' ? 6 : 12;
-              const monthlyApprox = Math.round(price / months);
-              const storageLabel =
-                plan.maxStorageMb >= 1024
-                  ? `${(plan.maxStorageMb / 1024).toFixed(0)} GB`
-                  : `${plan.maxStorageMb} MB`;
-              return (
-                <div
-                  key={plan.id}
-                  className={`relative p-6 rounded-2xl border bg-[var(--cshop-surface)] flex flex-col justify-between gap-6 transition-all ${
-                    isPro
-                      ? 'border-[var(--cshop-blue)] ring-1 ring-[var(--cshop-blue)]/25 shadow-lg shadow-[var(--cshop-blue)]/5'
-                      : 'border-[var(--cshop-border)] hover:border-[var(--cshop-blue)]/50 shadow-xs'
-                  }`}
-                >
-                  <div className="space-y-5">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-xl font-bold text-[var(--cshop-text)]">{plan.name}</h2>
-                        {isPro ? (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--cshop-blue)] text-white text-[11px] font-semibold whitespace-nowrap">
-                            {isBn ? 'সবচেয়ে জনপ্রিয়' : 'Most Popular'}
-                          </span>
-                        ) : (
-                          <span className="px-2.5 py-0.5 rounded-full border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] text-[var(--cshop-text-muted)] text-[11px] font-medium whitespace-nowrap">
-                            {plan.id === 'business'
-                              ? isBn
-                                ? 'মাল্টি-কাউন্টার'
-                                : 'Multi-Counter'
-                              : isBn
-                                ? 'শুরু করুন'
-                                : 'Essential'}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-[var(--cshop-text-muted)] leading-relaxed min-h-[32px]">
-                        {plan.targetAudience}
-                      </p>
-                    </div>
-
-                    <div className="p-4 rounded-xl border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] space-y-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-3xl font-bold tracking-tight tabular-nums text-[var(--cshop-text)]">
-                            {settings.currency}
-                            {price.toLocaleString()}
-                          </span>
-                          <span className="text-xs font-medium text-[var(--cshop-text-muted)]">
-                            / {billingDuration === '6m' ? (isBn ? '৬ মাস' : '6 months') : isBn ? '১ বছর' : '1 year'}
-                          </span>
-                        </div>
-                        {billingDuration === '1y' && plan.discountPercent > 0 && (
-                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                            {isBn ? `${plan.discountPercent}% সাশ্রয়` : `Save ${plan.discountPercent}%`}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-[var(--cshop-text-muted)] tabular-nums">
-                        {isBn
-                          ? `মাসিক প্রায় ${settings.currency}${monthlyApprox} · ${settings.trialDays} দিন ফ্রি ট্রায়াল`
-                          : `~${settings.currency}${monthlyApprox}/mo · Includes ${settings.trialDays}-day free trial`}
-                      </p>
-                    </div>
-
-                    <ul className="space-y-3 text-sm pt-1">
-                      <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                        <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                          <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                          <span>{isBn ? 'স্টাফ অ্যাকাউন্ট' : 'Staff accounts'}</span>
-                        </span>
-                        <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                          {plan.maxStaff}
-                        </span>
-                      </li>
-                      <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                        <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                          <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                          <span>{isBn ? 'কাস্টমার স্টোরেজ' : 'Workspace storage'}</span>
-                        </span>
-                        <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                          {storageLabel}
-                        </span>
-                      </li>
-                      <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                        <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                          <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                          <span>{isBn ? 'মাসিক অর্ডার' : 'Jobs / month'}</span>
-                        </span>
-                        <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                          {plan.maxJobsPerMonth < 0
-                            ? isBn
-                              ? 'আনলিমিটেড'
-                              : 'Unlimited'
-                            : plan.maxJobsPerMonth.toLocaleString()}
-                        </span>
-                      </li>
-                      <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                        <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                          <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                          <span>{isBn ? 'সেভড কাস্টমার' : 'Saved customers'}</span>
-                        </span>
-                        <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                          {plan.maxCustomers < 0
-                            ? isBn
-                              ? 'আনলিমিটেড'
-                              : 'Unlimited'
-                            : plan.maxCustomers.toLocaleString()}
-                        </span>
-                      </li>
-                      <li className="flex items-center gap-2 text-xs text-[var(--cshop-text-muted)] pt-0.5">
-                        <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                        <span>{plan.supportLevel || 'WhatsApp & Email Support'}</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onOpenAuth('register')}
-                    className={`w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                      isPro
-                        ? 'bg-[var(--cshop-orange)] hover:bg-[var(--cshop-orange-hover)] text-white shadow-xs'
-                        : 'border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] hover:bg-[var(--cshop-blue)] hover:border-[var(--cshop-blue)] hover:text-white text-[var(--cshop-text)]'
-                    }`}
-                  >
-                    <span>
-                      {isBn
-                        ? `${settings.trialDays} দিনের ফ্রি ট্রায়াল শুরু করুন`
-                        : `Start ${settings.trialDays}-Day Free Trial`}
-                    </span>
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+          <PricingPlansCarousel
+            plans={plans}
+            settings={settings}
+            duration={billingDuration}
+            language={language}
+            onSelectPlan={() => onOpenAuth('register')}
+            headingTag="h2"
+          />
 
           {/* Full Plan Comparison Matrix */}
           <div className="rounded-2xl border border-[var(--cshop-border)] bg-[var(--cshop-surface)] overflow-hidden">
@@ -692,20 +567,32 @@ export const LandingDetailPages: React.FC<LandingDetailPagesProps> = ({
                 : 'Inside your dashboard Billing tab, choose your plan duration, Send Money to any enabled wallet below, and submit your TrxID.'}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {DEFAULT_PAYMENT_METHODS.map((pm) => (
-                <div
-                  key={pm.id}
-                  className="p-4 rounded-xl border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm">{pm.name}</span>
-                    <CreditCard size={15} className="text-[var(--cshop-blue)]" />
+              {DEFAULT_PAYMENT_METHODS.map((pm) => {
+                const logoUrl = MFS_LOGOS[pm.id];
+                return (
+                  <div
+                    key={pm.id}
+                    className="p-4 rounded-xl border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] space-y-2.5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      {logoUrl && (
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-black/10 p-1 shrink-0">
+                          <img
+                            src={logoUrl}
+                            alt={`${pm.name} logo`}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain"
+                          />
+                        </span>
+                      )}
+                      <span className="font-bold text-sm">{pm.name}</span>
+                    </div>
+                    <p className="text-xs text-[var(--cshop-text-muted)] leading-relaxed">
+                      {pm.instructions}
+                    </p>
                   </div>
-                  <p className="text-xs text-[var(--cshop-text-muted)] leading-relaxed">
-                    {pm.instructions}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

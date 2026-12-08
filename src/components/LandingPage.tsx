@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Camera,
-  Check,
   Eye,
   EyeOff,
   FileText,
@@ -24,6 +23,8 @@ import { GlobalSettings, Language, Plan, ThemePreference } from '../types/cshop'
 import { applyThemePreference } from '../lib/theme';
 import { CshopLogo } from './CshopLogo';
 import { LandingDetailPageId, LandingDetailPages } from './LandingDetailPages';
+import { LandingSystemFaqCta, LandingSystemShowcase } from './LandingSystemSections';
+import { PricingPlansCarousel } from './PricingPlansCarousel';
 
 export interface ManualRegisterInput {
   name: string;
@@ -467,7 +468,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[var(--cshop-text-muted)]">
-                  <span>OpenIntelix Studio Platform</span>
+                  <span>
+                    <a
+                      href="https://x.com/openIntelix"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--cshop-text)] underline underline-offset-4 decoration-[var(--cshop-blue)] hover:text-[var(--cshop-blue)] transition-colors"
+                    >
+                      OpenIntelix
+                    </a>{' '}
+                    Studio Platform
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span>Bangla &amp; English</span>
                   <span aria-hidden="true">·</span>
@@ -702,6 +713,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        <LandingSystemShowcase
+          language={language}
+          settings={settings}
+          onNavigate={(nextPage) => navigateToPage(nextPage)}
+          onOpenAuth={(mode) => openAuthModal(mode)}
+        />
+
         {/* Live Pricing Section */}
         <section id="pricing" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -742,149 +760,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {plans
-              .filter((p) => p.active)
-              .map((plan) => {
-                const isPro = plan.id === 'pro';
-                const price = duration === '6m' ? plan.price6m : plan.price1y;
-                const months = duration === '6m' ? 6 : 12;
-                const monthlyApprox = Math.round(price / months);
-                const storageLabel =
-                  plan.maxStorageMb >= 1024
-                    ? `${(plan.maxStorageMb / 1024).toFixed(0)} GB`
-                    : `${plan.maxStorageMb} MB`;
-                return (
-                  <div
-                    key={plan.id}
-                    className={`relative p-6 rounded-2xl border bg-[var(--cshop-surface)] flex flex-col justify-between gap-6 transition-all ${
-                      isPro
-                        ? 'border-[var(--cshop-blue)] ring-1 ring-[var(--cshop-blue)]/25 shadow-lg shadow-[var(--cshop-blue)]/5'
-                        : 'border-[var(--cshop-border)] hover:border-[var(--cshop-blue)]/50 shadow-xs'
-                    }`}
-                  >
-                    <div className="space-y-5">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-xl font-bold text-[var(--cshop-text)]">{plan.name}</h3>
-                          {isPro ? (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[var(--cshop-blue)] text-white text-[11px] font-semibold whitespace-nowrap">
-                              {language === 'bn' ? 'সবচেয়ে জনপ্রিয়' : 'Most Popular'}
-                            </span>
-                          ) : (
-                            <span className="px-2.5 py-0.5 rounded-full border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] text-[var(--cshop-text-muted)] text-[11px] font-medium whitespace-nowrap">
-                              {plan.id === 'business'
-                                ? language === 'bn'
-                                  ? 'মাল্টি-কাউন্টার'
-                                  : 'Multi-Counter'
-                                : language === 'bn'
-                                  ? 'শুরু করুন'
-                                  : 'Essential'}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-[var(--cshop-text-muted)] leading-relaxed min-h-[32px]">
-                          {plan.targetAudience}
-                        </p>
-                      </div>
-
-                      <div className="p-4 rounded-xl border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] space-y-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-3xl font-bold tracking-tight tabular-nums text-[var(--cshop-text)]">
-                              {settings.currency}
-                              {price.toLocaleString()}
-                            </span>
-                            <span className="text-xs font-medium text-[var(--cshop-text-muted)]">
-                              / {duration === '6m' ? (language === 'bn' ? '৬ মাস' : '6 months') : language === 'bn' ? '১ বছর' : '1 year'}
-                            </span>
-                          </div>
-                          {duration === '1y' && plan.discountPercent > 0 && (
-                            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                              {language === 'bn' ? `${plan.discountPercent}% সাশ্রয়` : `Save ${plan.discountPercent}%`}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-[var(--cshop-text-muted)] tabular-nums">
-                          {language === 'bn'
-                            ? `মাসিক প্রায় ${settings.currency}${monthlyApprox} · ${settings.trialDays} দিন ফ্রি ট্রায়াল`
-                            : `~${settings.currency}${monthlyApprox}/mo · Includes ${settings.trialDays}-day free trial`}
-                        </p>
-                      </div>
-
-                      <ul className="space-y-3 text-sm pt-1">
-                        <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                          <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                            <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                            <span>{language === 'bn' ? 'স্টাফ অ্যাকাউন্ট' : 'Staff accounts'}</span>
-                          </span>
-                          <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                            {plan.maxStaff}
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                          <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                            <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                            <span>{language === 'bn' ? 'কাস্টমার স্টোরেজ' : 'Workspace storage'}</span>
-                          </span>
-                          <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                            {storageLabel}
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                          <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                            <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                            <span>{language === 'bn' ? 'মাসিক অর্ডার' : 'Jobs / month'}</span>
-                          </span>
-                          <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                            {plan.maxJobsPerMonth < 0
-                              ? language === 'bn'
-                                ? 'আনলিমিটেড'
-                                : 'Unlimited'
-                              : plan.maxJobsPerMonth.toLocaleString()}
-                          </span>
-                        </li>
-                        <li className="flex items-center justify-between gap-3 py-1 border-b border-[var(--cshop-border)]/60">
-                          <span className="flex items-center gap-2 text-[var(--cshop-text-muted)]">
-                            <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                            <span>{language === 'bn' ? 'সেভড কাস্টমার' : 'Saved customers'}</span>
-                          </span>
-                          <span className="font-semibold tabular-nums text-[var(--cshop-text)]">
-                            {plan.maxCustomers < 0
-                              ? language === 'bn'
-                                ? 'আনলিমিটেড'
-                                : 'Unlimited'
-                              : plan.maxCustomers.toLocaleString()}
-                          </span>
-                        </li>
-                        <li className="flex items-center gap-2 text-xs text-[var(--cshop-text-muted)] pt-0.5">
-                          <Check size={15} className="text-[var(--cshop-blue)] shrink-0" />
-                          <span>{plan.supportLevel || 'WhatsApp & Email Support'}</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('register')}
-                      className={`w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                        isPro
-                          ? 'bg-[var(--cshop-orange)] hover:bg-[var(--cshop-orange-hover)] text-white shadow-xs'
-                          : 'border border-[var(--cshop-border)] bg-[var(--cshop-canvas)] hover:bg-[var(--cshop-blue)] hover:border-[var(--cshop-blue)] hover:text-white text-[var(--cshop-text)]'
-                      }`}
-                    >
-                      <span>
-                        {language === 'bn'
-                          ? `${settings.trialDays} দিনের ফ্রি ট্রায়াল শুরু করুন`
-                          : `Start ${settings.trialDays}-Day Free Trial`}
-                      </span>
-                      <ArrowRight size={15} />
-                    </button>
-                  </div>
-                );
-              })}
-          </div>
+          <PricingPlansCarousel
+            plans={plans}
+            settings={settings}
+            duration={duration}
+            language={language}
+            onSelectPlan={() => openAuthModal('register')}
+            headingTag="h3"
+          />
         </section>
+
+        <LandingSystemFaqCta
+          language={language}
+          settings={settings}
+          onNavigate={(nextPage) => navigateToPage(nextPage)}
+          onOpenAuth={(mode) => openAuthModal(mode)}
+        />
           </>
         )}
       </main>
@@ -895,7 +786,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--cshop-text-muted)]">
               <CshopLogo theme={theme} size="sm" />
-              <span>· Presented by OpenIntelix</span>
+              <span>
+                · Presented by{' '}
+                <a
+                  href="https://x.com/openIntelix"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--cshop-text)] underline underline-offset-4 decoration-[var(--cshop-blue)] hover:text-[var(--cshop-blue)] transition-colors"
+                >
+                  OpenIntelix
+                </a>
+              </span>
             </div>
             <p className="text-xs">
               Support WhatsApp: <span className="font-mono-num">{settings.supportWhatsapp || '+880 1700-000000'}</span> · Email: {settings.supportEmail || 'support@cshop.studio'}
@@ -940,7 +841,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               <i className="fa-brands fa-x-twitter text-sm" aria-hidden="true" />
             </a>
-            <span>bKash · Nagad · Upay · Rocket</span>
+            <span className="inline-flex flex-wrap items-center gap-3">
+              {[
+                { name: 'bKash', logo: '/mfs/bkash.svg' },
+                { name: 'Nagad', logo: '/mfs/nagad.svg' },
+                { name: 'Upay', logo: '/mfs/upay.svg' },
+                { name: 'Rocket', logo: '/mfs/rocket.svg' },
+              ].map((mfs) => (
+                <span key={mfs.name} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-white border border-black/10 p-0.5 shrink-0">
+                    <img
+                      src={mfs.logo}
+                      alt={`${mfs.name} logo`}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain"
+                    />
+                  </span>
+                  <span>{mfs.name}</span>
+                </span>
+              ))}
+            </span>
           </div>
         </div>
       </footer>
