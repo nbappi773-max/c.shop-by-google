@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+[data-theme="light"] {
+  --cshop-canvas: #f7f8fa;
+  --cshop-surface: #ffffff;
+  --cshop-surface-alt: #eef2ff;
+  --cshop-text: #0b0f19;
+  --cshop-text-muted: #475569;
+  --cshop-border: #e2e8f0;
+  --cshop-blue: #2563eb;
+  --cshop-blue-soft: rgba(37, 99, 235, 0.1);
+  --cshop-orange: #f97316;
+  --cshop-orange-hover: #ea580c;
+  color-scheme: light;
+}
+
+.dark,
+[data-theme="dark"] {
+  --cshop-canvas: #0b0d14;
+  --cshop-surface: #121622;
+  --cshop-surface-alt: #172033;
+  --cshop-text: #f1f5f9;
+  --cshop-text-muted: #94a3b8;
+  --cshop-border: #1e293b;
+  --cshop-blue: #3b82f6;
+  --cshop-blue-soft: rgba(59, 130, 246, 0.14);
+  --cshop-orange: #ff6b2c;
+  --cshop-orange-hover: #ea580c;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--cshop-canvas);
+    color: var(--cshop-text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.print-sheet-white {
+  background-color: #ffffff !important;
+  color: #0b0f19 !important;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet-white {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

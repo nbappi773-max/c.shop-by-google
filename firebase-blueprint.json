@@ -1,0 +1,375 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Signed-in user profile and per-user theme and language preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["super_admin", "shop_owner", "staff"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 180 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "themePreference": { "type": "string", "enum": ["system", "light", "dark"] },
+        "language": { "type": "string", "enum": ["bn", "en"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "name", "email", "themePreference", "language", "status", "createdAt", "updatedAt"]
+    },
+    "Shop": {
+      "title": "Shop",
+      "description": "Multi-tenant studio shop record with trial and subscription state",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned", "pending_delete"] },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "subscriptionStatus": { "type": "string", "enum": ["trial", "active", "expired"] },
+        "trialEndsAt": { "type": "string", "format": "date-time" },
+        "subscriptionEndsAt": { "type": "string", "format": "date-time" },
+        "storageUsedBytes": { "type": "integer" },
+        "staffEmails": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "status", "planId", "subscriptionStatus", "storageUsedBytes", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Shop customer workspace record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 300 },
+        "note": { "type": "string", "maxLength": 500 },
+        "totalDue": { "type": "number" },
+        "lastJobTitle": { "type": "string", "maxLength": 120 },
+        "lastVisitAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "ownerId", "name", "mobile", "totalDue", "createdAt", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Shop-specific service and price list entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "defaultPrice": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "name", "unit", "defaultPrice", "active", "createdAt", "updatedAt"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Shop counter job with line items, status, totals, and dues",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobNumber": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "paid": { "type": "number" },
+        "due": { "type": "number" },
+        "deliveryNote": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "ready", "delivered", "cancelled"] },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "jobNumber", "customerId", "customerName", "items", "total", "paid", "due", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "WorkOutput": {
+      "title": "WorkOutput",
+      "description": "Saved studio tool output or uploaded file linked to a customer workspace",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "jobId": { "type": "string", "maxLength": 128 },
+        "toolKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "category": { "type": "string", "enum": ["photo", "signature", "document", "cv", "converted", "pdf", "upload"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "integer" },
+        "previewDataUrl": { "type": "string", "maxLength": 350000 },
+        "textPayload": { "type": "string", "maxLength": 100000 },
+        "metadata": { "type": "object" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "toolKey", "category", "title", "sizeBytes", "createdBy", "createdAt"]
+    },
+    "ShopTemplate": {
+      "title": "ShopTemplate",
+      "description": "Private custom template created and saved by a shop",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "categoryKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "layoutData": { "type": "object" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "name", "categoryKey", "layoutData", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FeatureUsage": {
+      "title": "FeatureUsage",
+      "description": "Per-shop trial usage counter per tool key (cap 15 default)",
+      "type": "object",
+      "properties": {
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toolKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "count": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopId", "toolKey", "count", "updatedAt"]
+    },
+    "Plan": {
+      "title": "Plan",
+      "description": "Subscription tier configured by Super Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetAudience": { "type": "string", "maxLength": 160 },
+        "price6m": { "type": "number" },
+        "price1y": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "maxStaff": { "type": "integer" },
+        "maxStorageMb": { "type": "integer" },
+        "maxJobsPerMonth": { "type": "integer" },
+        "maxCustomers": { "type": "integer" },
+        "supportLevel": { "type": "string", "maxLength": 60 },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "price6m", "price1y", "discountPercent", "maxStaff", "maxStorageMb", "maxJobsPerMonth", "maxCustomers", "active", "displayOrder", "updatedAt"]
+    },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "description": "Manual mobile banking payment method configured by Super Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "receivingNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "instructions": { "type": "string", "maxLength": 400 },
+        "enabled": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "receivingNumber", "enabled", "displayOrder", "updatedAt"]
+    },
+    "PaymentSubmission": {
+      "title": "PaymentSubmission",
+      "description": "Manual subscription payment submitted by a shop for Admin verification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "shopName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "planName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "duration": { "type": "string", "enum": ["6m", "1y"] },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "senderNumber": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "transactionId": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "shopName", "ownerId", "planId", "planName", "duration", "amount", "method", "senderNumber", "transactionId", "status", "createdAt", "updatedAt"]
+    },
+    "ToolRegistryEntry": {
+      "title": "ToolRegistryEntry",
+      "description": "Studio tool or link tool published by Super Admin",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nameBn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "descriptionEn": { "type": "string", "maxLength": 250 },
+        "descriptionBn": { "type": "string", "maxLength": 250 },
+        "iconLibrary": { "type": "string", "enum": ["lucide", "fontawesome"] },
+        "iconName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "route": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["builtin", "link"] },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "openInNewTab": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "plansIncluded": { "type": "array" },
+        "availableInTrial": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "nameEn", "nameBn", "iconLibrary", "iconName", "route", "type", "displayOrder", "published", "plansIncluded", "availableInTrial", "updatedAt"]
+    },
+    "SystemTemplate": {
+      "title": "SystemTemplate",
+      "description": "Ready-made template in one of the 10 platform categories",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "layoutData": { "type": "object" },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "categoryKey", "title", "layoutData", "active", "displayOrder", "updatedAt"]
+    },
+    "GlobalSettings": {
+      "title": "GlobalSettings",
+      "description": "Admin-configurable platform settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "trialDays": { "type": "integer" },
+        "trialFeatureCap": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 16 },
+        "supportWhatsapp": { "type": "string", "maxLength": 40 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "maintenanceMode": { "type": "boolean" },
+        "maxBatchFiles": { "type": "integer" },
+        "maxPdfSizeMb": { "type": "integer" },
+        "staffCanViewMoney": { "type": "boolean" },
+        "staffCanDelete": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trialDays", "trialFeatureCap", "currency", "maintenanceMode", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Platform announcement or shop moderation notice",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shopId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["announcement", "ban", "suspend", "delete", "payment"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "effectiveDate": { "type": "string", "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "shopId", "type", "title", "reason", "active", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Admin and platform audit trail entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "target": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "detail": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorEmail", "action", "target", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User account profile and theme/language preferences"
+    },
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Shop tenant record"
+    },
+    "/shops/{shopId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer workspace record scoped to a shop"
+    },
+    "/shops/{shopId}/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Shop-specific service and price list entry"
+    },
+    "/shops/{shopId}/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/Job" },
+      "description": "Shop counter jobs and queue"
+    },
+    "/shops/{shopId}/workOutputs/{outputId}": {
+      "schema": { "$ref": "#/entities/WorkOutput" },
+      "description": "Saved work outputs and customer files"
+    },
+    "/shops/{shopId}/shopTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/ShopTemplate" },
+      "description": "Private shop custom templates"
+    },
+    "/shops/{shopId}/featureUsage/{toolKey}": {
+      "schema": { "$ref": "#/entities/FeatureUsage" },
+      "description": "Per-feature trial usage count"
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/Plan" },
+      "description": "Platform subscription plans"
+    },
+    "/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethod" },
+      "description": "Manual mobile banking payment methods"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentSubmission" },
+      "description": "Manual payment submissions queue"
+    },
+    "/tools/{toolKey}": {
+      "schema": { "$ref": "#/entities/ToolRegistryEntry" },
+      "description": "Dynamic studio tools registry"
+    },
+    "/systemTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/SystemTemplate" },
+      "description": "System templates across 10 categories"
+    },
+    "/settings/{settingKey}": {
+      "schema": { "$ref": "#/entities/GlobalSettings" },
+      "description": "Global platform configuration"
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Announcements and shop notices"
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Audit log entries"
+    }
+  }
+}

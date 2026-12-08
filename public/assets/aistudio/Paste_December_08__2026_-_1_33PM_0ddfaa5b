@@ -1,0 +1,645 @@
+
+
+
+PRODUCT REQUIREMENTS DOCUMENT — FINAL
+C.shop
+A Studiozly-type web app for photocopy, print
+and photo studio shops in Bangladesh
+Presented by OpenIntelix  •  https://x.com/openIntelix
+GitHub repository: nbappi773-max/meme-studio
+
+In one line:  A mobile-first, fully responsive, multi-shop subscription web app — two panels (Super Admin and Shop), role-based access control (RBAC), the complete studio tool suite (passport sheets, A4 documents, ID cards, CVs, ready-made documents, government application photo and signature, Bijoy–Unicode conversion, seven PDF tools, and bulk image resize, compression, conversion and image-to-PDF), a per-customer workspace where every piece of work is saved and searchable, a 7-day free trial in which each feature can be used 15 times, and two package durations (6 months and 1 year) — built with pure PHP, MySQL, JavaScript libraries, Tailwind CSS and PHPMailer for email, paid for by manual bKash, Nagad, Upay or Rocket payment that the Admin verifies before activating the membership, with every price, limit, trial rule and published tool changeable by the Admin without touching code. Icons throughout are Lucide and Font Awesome, and every user can choose a System, Light or Dark theme from Profile / Settings (Section 16).
+
+Reference product studied: Studiozly (studiozly.com) — a Bangladeshi shop software for passport photo sheets, ID cards, A4 document clean-up, CV building, handwritten-to-typed conversion, customer files, job queues and shop-set pricing. This PRD builds an original product in the same category; it does not copy Studiozly's brand, copy, design or code.
+Field	Detail
+Document	Product Requirements Document (PRD) — MVP, production-type build
+Version	v3.2 — FINAL. All decisions resolved; no open decisions remain. Updated in v3.2: icon libraries (Lucide + Font Awesome) and the user theme system (System / Light / Dark) with the Dark and Light colour palettes (Decision D17, Sections 7.7, 16.1 and 16.2).
+Date	4 December 2026
+Prepared for	Bappi — Product Owner / Reviewer
+Product name	C.shop
+Presented by	OpenIntelix — https://x.com/openIntelix
+GitHub repository	nbappi773-max/meme-studio
+Status	FINAL and approved. Decisions D1–D10 (Section 22), D11–D16 (Section 23) and D17 (Section 24) are all resolved and recorded. The complete confirmed feature list, the customer workspace and Admin tool publishing are included.
+Next step	The build starts at Milestone M1 (Section 21) in the repository above, on the Product Owner's build command.
+
+
+ Status of this document
+This is the final PRD. It brings together everything agreed across the review: the product decisions D1–D18, the complete feature list confirmed by the Product Owner, customer-based saving of all work, and the Admin's ability to publish new tools in the future. Nothing in this document is left as an open question for the build.
+•	Decisions: Sections 22, 23, 24 and 25 record all eighteen decisions as resolved. Section 26 closes the document.
+•	Scope: Section 5 is the complete MVP scope. If a feature is not in Section 5.1, it is not part of the MVP build.
+•	Changes after this version: any change is made by naming the section number; the changed section is re-issued and the version number moves to v3.3, v3.4 and so on. This v3.2 update was made exactly that way: the product was renamed to C.shop throughout, and Decision D18 (public URL rule) was added in Section 25 with the new Section 13.1.
+Priority language used in this PRD:  Must = required for MVP launch. Should = required unless the Product Owner cuts it. Could = Phase 2 candidate. Every functional requirement carries an ID (for example FR-TOOL-11) so review comments and build tasks can point to the exact line.
+
+Contents
+1  Product summary
+2  Problem and opportunity
+3  Goals, non-goals and success measures
+4  Users and personas
+5  Scope — MVP, Phase 2 and out of scope
+6  Two panels and role-based access control (RBAC)
+7  Functional requirements — Shop (User) Panel
+8  Studio tools — detailed requirements
+9  Functional requirements — Super Admin Panel
+10  Plans, packages, trial and platform billing
+11  Configurability rule — nothing commercial is hard-coded
+12  Third-party free APIs and libraries
+13  Technology stack and architecture
+14  Data model
+15  Key user flows
+16  Responsive design and user experience
+17  Non-functional requirements
+18  Deployment and environments
+19  Acceptance criteria and testing
+20  Risks, assumptions and dependencies
+21  Delivery plan for the GitHub MVP build
+22  Decisions resolved by the reviewer (D1–D10)
+
+23  Decisions resolved by the reviewer (D11–D16)
+24  Decision resolved by the reviewer (D17) — Icons and theme system
+25  Decision resolved by the reviewer (D18) — Public URL rule (SITE_URL / APP_ROOT / url())
+26  Final confirmation — no open decisions
+Appendix A  Screen inventory
+Appendix B  Glossary
+1  Product summary
+C.shop, presented by OpenIntelix, is a subscription web application for small photocopy, printing and photo studio shops. A shop owner registers from a phone, gets a free trial, and runs the daily counter work inside one system: receiving a customer, creating a job, storing the customer's files, producing print-ready output with built-in studio tools, charging the shop's own prices, and tracking what is pending, ready and delivered.
+The centre of daily work is the customer workspace (Section 7.2). Every customer has one page in the shop's panel. Everything done for that customer — photos, signatures, documents, CVs, converted files and finished outputs — is saved on that page, so when the same customer returns the next day, or next month, the shop searches the name or mobile number, opens the page, and continues from the saved work instead of starting again.
+The platform is multi-shop (multi-tenant). Many independent shops use the same installation, and each shop sees only its own customers, jobs, files and money. The platform owner runs everything from a separate Super Admin Panel: shops, plans, prices, trial length, features, payments, templates, published tools and global settings.
+The product is web-only and fully responsive. Nothing is installed on the shop's computer or phone; it runs in the browser and works on phone, tablet and desktop. The phone is treated as the primary device, because most counter work in these shops happens on a phone — every Must-have flow, including every studio tool and every bulk operation, is usable end to end on a phone.
+Pillar	What it means in the MVP
+Two panels	Super Admin Panel for the platform owner; Shop Panel for owners and staff.
+RBAC	Three roles — Super Admin, Shop Owner, Staff — with database-driven permissions.
+Studio tools	The complete confirmed suite (Section 8): passport photo sheet, A4 document, ID card, CV builder, ready-made documents, government application photo and signature, Bijoy–Unicode converter with Word (.docx) conversion, seven PDF tools, image resize, image compression to a target KB, image format conversion, image-to-PDF, OCR, and the template library.
+Customer workspace	One page per customer holding all of that customer's work, files, jobs and dues — searchable by name or mobile number.
+Jobs and files	A job queue with statuses, per-customer file storage, and a shop price list.
+Subscription	7-day free trial (each feature usable 15 times during the trial), then a paid plan: 6-month or 1-year duration. Manual payment by bKash, Nagad, Upay or Rocket, verified by the Admin before the membership is activated.
+Admin controls all	Prices, limits, trial days, discounts, feature switches and published tools are settings and data, not code.
+
+2  Problem and opportunity
+A typical studio shop today runs on a counter notebook, the owner's memory, and photos and documents scattered across a phone gallery and messaging apps. That creates five daily problems this product removes:
+•	Lost and mixed-up work: no single list shows which jobs are pending, in progress, ready or delivered, or which customer a file belongs to.
+•	Re-typing and re-layout work: passport sheets, ID card copies and CVs are rebuilt by hand each time instead of from a template and saved customer data.
+•	No price consistency: prices live in the owner's head, so staff quote differently and daily totals cannot be checked.
+•	No customer history: when a customer returns, their photo, signature and documents must be collected again from zero — even though the same customers come back again and again for new applications and new documents.
+•	Tool switching: application photos, signatures, PDF fixes and Bijoy text are each done in a different app or by hand, with the size and KB rules for government applications checked manually every time.
+The opportunity is a low-price, Bangla-friendly, phone-first tool priced for small shops, sold as a simple subscription with a short free trial so a shop can test it on real counter work before paying. The reference product in this category charges a few hundred taka for six months, which shows the price level this market accepts; this product's exact prices are set by the Admin in the system, not fixed in this document (see Section 10).
+3  Goals, non-goals and success measures
+Goals
+•	A new shop can register, start the trial, add a customer, create a job, make a print-ready passport sheet, and mark the job delivered — entirely from a phone, with no help.
+•	A returning customer is found by name or mobile number in seconds, and a new job reuses their saved photo, signature and documents with no re-collection.
+•	The Super Admin can change any plan price, trial length, plan limit or feature switch, and can publish a new tool to every shop, and see it apply immediately, with no code change and no redeploy.
+•	A shop's data is fully isolated: no shop can ever see another shop's customers, jobs, files or reports.
+•	The MVP is production-type: real authentication, a real manual payment and Admin-verification flow, backups, and error handling — not a demo with fake data paths.
+Non-goals for the MVP
+•	Native Android or iOS apps. The MVP is a responsive web app only.
+•	An online payment gateway for platform subscriptions or for the shop's own customers, and multi-branch shops. These are Phase 2 candidates (Section 5).
+•	Guaranteed-perfect handwriting recognition. MVP provides a best-effort free OCR path with manual correction (Section 8.13).
+•	Guaranteed-perfect formatting preservation in every Word (.docx) file run through the Bijoy converter. The converter preserves formatting on a best-effort basis defined in Section 8.7; complex documents may need a manual check.
+Success measures for the first release
+Measure	Target at launch
+Trial-to-paid conversion path	A trial shop can submit a manual payment in minutes, and Admin verification activates the membership the same day.
+Core job flow time	Create a job and produce a passport sheet PDF in under 3 minutes on a phone.
+Returning-customer flow time	Find a returning customer and start a new job reusing saved work in under 1 minute.
+Admin change propagation	A price, trial or tool-publishing change made in Admin is live for shops immediately.
+Data isolation	Zero cross-shop data visible in acceptance testing (Section 19).
+Mobile usability	All Must-have flows pass on a 360 px-wide Android phone screen.
+
+4  Users and personas
+Persona	Who they are	What they do most
+Super Admin	The platform owner (you). One or a few trusted accounts.	Verifies payments and activates memberships, sets plans and prices, publishes tools and templates, bans, suspends or deletes shops with proper notice, views platform reports, changes all settings.
+Shop Owner	Owner of one photocopy / print / studio shop. Pays the subscription.	Runs the shop: customers, jobs, prices, staff accounts, shop reports, subscription and renewal.
+Staff	Counter employee added by the Shop Owner.	Creates jobs, uses studio tools, updates job status, downloads customer files. Cannot see shop money settings or manage the subscription.
+Customer (indirect)	The shop's walk-in customer. No login in the MVP.	Gives photos/documents at the counter and receives printed or digital output. Their record and saved work are managed by the shop on their customer page.
+
+Language: the Shop Panel must work fully in Bangla, with English available as a language switch. The Super Admin Panel is English-first with Bangla labels where practical. This was Decision D6, resolved in Section 22: Bangla + English switch in the Shop Panel.
+5  Scope — MVP, Phase 2 and out of scope
+5.1  In the MVP (Must)
+•	Registration with instant activation (no Admin approval), login with a saved-login option, password reset by email, and automatic trial activation.
+•	Super Admin Panel and Shop Panel with RBAC (Section 6).
+•	Customers and the customer workspace: one page per customer holding all of that customer's work, files, job history and dues, searchable by name and mobile number (Section 7.2).
+•	Jobs and job queue, services and the shop's own price list, per-customer file storage.
+•	Studio tools — the complete confirmed suite (Section 8): passport photo sheet on an A4 sheet; A4 document straightening and clean-up; ID card front and back on one A4 page; CV builder; ready-made documents (deeds, applications, certificates of attestation and similar — filled from a form); government application photo (300×300) and signature (300×80) with KB limits, bulk processing and ZIP download; Bijoy–Unicode text converter with direct Word (.docx) file conversion; seven PDF tools (merge, split, reorder pages, compress, PDF to image, PDF to text, add page numbers); image resize by pixels or percentage with job-application ready sizes, in bulk; image compression to 50 KB, 100 KB, 200 KB or a custom KB target, in bulk; image conversion between JPG, PNG and WebP, in bulk; image-to-PDF on A4 pages, in bulk.
+•	Handwriting / printed-text OCR to editable text, exportable to Word and PDF — best-effort, free engine (Section 8.13).
+•	Template library with ready-made templates in 10 categories plus custom templates a shop creates and saves for future use (Section 8.14).
+•	Admin tool publishing: a tools registry in the Admin Panel from which the Admin publishes, orders, gates by plan and withdraws tools shown in the Shop Panel, without a code change (Section 9.2).
+•	Shop's internal billing ledger: job charges, payments received, due amounts, daily totals.
+•	Platform subscription: 7-day trial with a per-feature limit of 15 uses, 3 plan tiers, 6-month and 1-year durations, manual payment by bKash, Nagad, Upay or Rocket (each method switchable on/off by the Admin), Admin verification, then membership activation and unlock.
+•	Reports for the shop (daily / monthly jobs and income) and for the Admin (shops, revenue, trials).
+•	Global settings in Admin: prices, limits, trial days and the trial per-feature use limit, discounts, feature flags, payment methods and receiving numbers, email (SMTP) settings, tool presets, site texts.
+•	Transactional email through PHPMailer over SMTP: welcome, password reset, payment received / verified / rejected, trial and expiry reminders, and ban / suspend / delete notices.
+•	Fully responsive, mobile-first interface in Bangla and English — every flow above works on phone, tablet and desktop.
+•	Icons and theme (Must, Sections 7.7 and 16): Lucide icons and Font Awesome icons are used throughout the full web app — landing page, Shop Panel and Super Admin Panel. Every user can change the app theme from the Profile / Settings page, choosing System, Light or Dark. The Dark theme uses the palette in Section 16.2 (Midnight Black 60% main, Electric Blue 30% second, Sunset Orange 10% accent); the Light theme uses the same palette with Midnight Black replaced by Off White.
+5.2  Phase 2 (Could, after MVP launch)
+•	New fully built-in tool types added to the registry by code release (for example a PDF signer or a background remover), published to shops through the same registry.
+•	Paid, higher-accuracy OCR upgrade for handwriting, behind an Admin feature switch.
+•	Automated payment gateway checkout (the MVP payment flow is manual, with Admin verification), online payment for the shop's own customers, SMS notifications to customers, and a customer job-tracking link.
+•	Multi-branch shops, inventory for paper/ink, expense tracking, and staff attendance.
+•	Google Drive backup per shop and a public landing-page CMS with blog.
+5.3  Out of scope entirely
+•	Native mobile apps, desktop software, printer hardware drivers, and direct printer control from the browser beyond the standard print dialog.
+•	Marketplace features (shops selling to the public through the platform).
+6  Two panels and role-based access control (RBAC)
+There is one codebase and one database, with two panels separated by route and by permission. The Shop Panel lives under the shop area of the site; the Super Admin Panel lives under a separate admin area and is never linked from the Shop Panel.
+6.1  RBAC model
+•	Roles are data, not code: roles and permissions are stored in database tables. The three launch roles are Super Admin, Shop Owner and Staff.
+•	Permission check on every action: each page and each save/delete action checks the signed-in user's permission on the server side. Hiding a button in the interface is never the only protection.
+•	Shop isolation is automatic: every shop-owned record carries a shop identifier, and every query is scoped to the signed-in user's shop. A Staff or Owner account can never load another shop's record, even by changing an ID in the address bar.
+•	Admin can adjust permissions: the Super Admin can change which permissions the Staff role holds (for example, whether Staff may delete a job or view daily totals), without a code change.
+•	Audit trail: logins, plan and price changes, payment confirmations, tool publishing, shop suspensions and deletions are written to an activity log visible in the Admin Panel.
+6.2  Permission matrix (launch defaults)
+Capability	Super Admin	Shop Owner	Staff
+Manage plans, prices, trial, settings	Yes	No	No
+Ban / suspend / delete shops (with notice)	Yes	No	No
+Verify payments and activate memberships	Yes	No	No
+Publish / manage tools and system templates	Yes	No	No
+View platform reports and activity log	Yes	No	No
+Manage own shop settings and staff accounts	No	Yes	No
+Manage subscription and submit payment	No	Yes	No
+Customers and customer workspace	No	Yes	Yes
+Jobs and job queue	No	Yes	Yes
+Use studio tools	No	Yes	Yes
+View shop money and reports	No	Yes	Admin-set*
+Delete jobs or customers	No	Yes	Admin-set*
+
+* Admin-set means the Super Admin can switch this permission for the Staff role from the panel. Launch defaults are shown.
+•	FR-RBAC-01 — The system Must block any panel page or action the user's role does not permit, returning a clear permission message instead of data.
+•	FR-RBAC-02 — The system Must record permission changes, with who changed what and when, in the activity log.
+7  Functional requirements — Shop (User) Panel
+7.1  Account, onboarding and dashboard
+•	FR-SHOP-01 — Registration Must collect shop name, owner name, mobile number, email and password. The account Must be active immediately on successful registration — no Admin approval step (Decision D7) — the free trial Must start automatically (default 7 days, Admin-changeable), and a welcome email Must be sent through PHPMailer.
+•	FR-SHOP-02 — Login Must support email or mobile number with password, a forgot-password reset flow by email, and secure logout. Login Must offer a saved-login (remember me) option (Decision D10): when it is on, a secure persistent token keeps the user signed in on that browser, so returning to the site needs no login until the saved login expires (default 30 days, Admin-changeable), the user logs out, the password changes, or the account is banned or suspended. Only a hash of the token is stored on the server. A signed-in user who opens the public site Must be sent straight to the dashboard, never to the landing page.
+•	FR-SHOP-03 — The dashboard Must show, at a glance: today's jobs, pending jobs, ready-for-delivery jobs, today's income, trial or subscription days remaining, the trial uses remaining for each feature (out of 15), and a storage-usage indicator against the plan limit.
+•	FR-SHOP-04 — When the trial or subscription has expired, the Shop Panel Must switch to a locked state (Section 10.3): data stays visible in read-only form where this PRD says so, but creating jobs and downloading output stops until renewal.
+7.2  Customers and the customer workspace
+The customer workspace is how a shop keeps a returning customer's work. Many customers come to the same shop again and again — for a new application, a new document, a reprint. The shop creates the customer once; from then on, everything for that customer lives on their page.
+•	FR-CUST-01 — The shop Must be able to add, edit, search and delete customers with name, mobile number, address and note. Customers Must be searchable by name and by mobile number from the dashboard, the customer list and the job-creation screen.
+•	FR-CUST-02 — Each customer Must have one dedicated page (the customer workspace) showing: their details; their full job history; every file uploaded for them; and every output produced for them by any studio tool, grouped by type (photos, signatures, documents, CVs, converted files, PDFs).
+•	FR-CUST-03 — Duplicate warning: when a new customer is added with a mobile number that already exists in that shop, the system Should warn before saving a duplicate.
+•	FR-CUST-04 — Every studio tool Must offer 'save to customer': when a tool is run from a customer page or a job, its inputs and its finished output Must be saved automatically to that customer's workspace. When a tool is run without a customer selected, the shop Must be asked which customer to save the output under, or may save it as an unfiled output that can be attached to a customer later.
+•	FR-CUST-05 — From a customer page, the shop Must be able to start a new job in one tap, reusing any saved photo, signature or document as the job's input without collecting it again, and to re-download or re-print any saved output.
+•	FR-CUST-06 — Search Must find a customer by partial name or partial mobile number and show, in the result, their last job and last visit date, so counter staff can pick the right person quickly on a phone.
+•	FR-CUST-07 — A customer's outstanding due amount Must be shown on their page until it is paid (see also FR-LEDGER-01).
+•	FR-CUST-08 — Customer records and their saved work belong to the shop: no other shop can search, open or download them (Section 6), and deleting a customer Must warn that their saved work will be deleted with the record.
+7.3  Jobs and the job queue
+•	FR-JOB-01 — A job Must have: customer, one or more service items with quantities, price per item (prefilled from the shop price list, editable on the job), total, amount paid, amount due, delivery note, and a status.
+•	FR-JOB-02 — Job statuses Must be: Pending, In Progress, Ready, Delivered, and Cancelled. The queue screen Must filter and search by status, customer, date and job number, and Must work comfortably on a phone.
+•	FR-JOB-03 — Every job Must get a short, shop-unique job number shown on screen and on any printed receipt, so counter hand-over can be checked quickly.
+•	FR-JOB-04 — The system Should generate a simple printable money receipt for a job (shop name, items, total, paid, due) as PDF or browser print (Decision D9).
+•	FR-JOB-05 — Changing a job's status Must be a one-tap action from the queue, and Delivered Must record the delivery date and time automatically.
+7.4  Services and the shop's own price list
+•	FR-PRICE-01 — The Shop Owner Must be able to create services (for example: photocopy per page, passport sheet, lamination, CV print) with a default price and unit. These prices belong to the shop only.
+•	FR-PRICE-02 — The platform Must provide a starter service list at signup that the shop can edit or delete. Platform plan prices (Section 10) are a separate thing from the shop's service prices and are never mixed.
+7.5  Files and storage
+•	FR-FILE-01 — The shop Must be able to upload photos and documents against a customer or a job (common image formats and PDF), view them, download them, and delete them. Tool inputs and outputs saved under FR-CUST-04 appear in the same file store, labelled with the tool that produced them.
+•	FR-FILE-02 — Storage Must be counted per shop against the plan limit. At 90% usage the dashboard Must warn the owner; at 100%, uploads Must stop with a clear upgrade message, without deleting any existing file.
+•	FR-FILE-03 — Uploaded files Must be stored with private access — a file is downloadable only by its own shop's signed-in users (and the Super Admin for support), never by a public link guess.
+7.6  Shop billing ledger and reports
+•	FR-LEDGER-01 — Every job Must feed the shop ledger automatically: total charged, paid and due. A due Must stay visible on the customer record until it is paid.
+•	FR-LEDGER-02 — Reports Must include: daily and monthly job counts, income, dues outstanding, and top services. Reports Must be viewable on screen and exportable as PDF or spreadsheet.
+•	FR-LEDGER-03 — The ledger is the shop's internal counter record only. The MVP does not collect online payments from the shop's customers.
+7.7  Profile and settings
+Every signed-in user (Shop Owner, Staff and Super Admin) has a Profile / Settings page in their own panel. It holds the account details the user may edit for themselves (name, photo, mobile, email, password change, language preference from Decision D6) and the appearance setting below. Shop-level settings (shop name, logo, prices) stay in Shop Settings and Admin global settings stay in Section 11 — the Profile / Settings page is per user, not per shop.
+•	FR-PROFILE-01 — Theme choice. The Profile / Settings page Must offer a Theme setting with exactly three options: System, Light and Dark. System is the default for a new account. Changing the option Must apply the new theme immediately, with no page reload, no logout and no save button needed beyond the choice itself.
+•	FR-PROFILE-02 — Saved per user. The theme choice Must be saved on the user's account (users.theme_preference, Section 14), so the same choice follows the user when they sign in on another browser or device. The choice Must also be stored in the browser (local storage / cookie) so the correct theme is applied before the page paints — no flash of the wrong theme on load or on return with a saved login (FR-SHOP-02).
+•	FR-PROFILE-03 — System means the device decides. When Theme is set to System, the app Must follow the device / browser colour-scheme preference (prefers-color-scheme) and Must switch live, without a reload, if the user changes their device between light and dark while the app is open.
+•	FR-PROFILE-04 — Theme covers the full app. The chosen theme Must apply consistently to every signed-in screen of the panel the user is in, and the same three options Must be offered in both the Shop Panel and the Super Admin Panel profile / settings. Printed and exported output is not themed: PDFs, print sheets, receipts and downloads always use a white background and print-ready colours (Section 16.2).
+8  Studio tools — detailed requirements
+The studio tools are the reason a shop pays. Image layout work happens in the browser where possible, so it is fast on a phone and cheap on the server; PDF work that a browser cannot do reliably runs on the server (Section 12). Every tool Must work fully on a phone with touch controls and a live preview, Must export a print-ready file (correct physical size, 300 DPI where the source allows it, in PDF and JPG unless the tool states otherwise), and Must save its output to the selected customer's workspace (FR-CUST-04). The common rules for all tools, including trial counting and bulk work, are in Section 8.15.
+8.1  Passport photo sheet
+•	FR-TOOL-01 — Upload or capture a photo, crop it with a guided crop tool locked to the passport ratio, adjust brightness/contrast simply, and place copies on a standard sheet (A4 by default; 4R selectable) in a grid with cut guides.
+•	FR-TOOL-02 — Sheet size, copies per sheet, and photo size presets (passport and stamp) Must be selectable. The common Bangladeshi passport size preset Must be the default.
+•	FR-TOOL-03 — One tap Must export the sheet as a print-ready PDF. The source photo Must save to the customer's workspace for reuse.
+8.2  ID card layout
+•	FR-TOOL-04 — Upload front and back images of an ID / NID card, auto-crop each side to the card, and place both sides at actual size on one A4 page for photocopy-style printing, with a colour / black-and-white choice. A front-only layout Must also be possible.
+8.3  Photo to clean A4 document
+•	FR-TOOL-05 — Upload a phone photo of a document, correct its corners (perspective), straighten it, enhance it to a clean black-and-white or colour A4 page, and export as a print-ready PDF with the document fitted correctly on the A4 page. Multi-page input Should combine into one PDF in order.
+8.4  CV builder
+•	FR-TOOL-06 — A form-based CV builder Must ship with at least 4 ready CV designs, drawn from the CV category of the template library (Section 8.14) and designed with Tailwind. The customer fills personal details, education, experience and skills once; switching templates Must keep the entered data.
+•	FR-TOOL-07 — The CV Must export as a clean PDF (and browser print). A photo Must be placeable on templates that support one, cropped to a standard CV photo size. The entered CV data Must save to the customer's workspace so the CV can be edited and re-exported later without re-typing.
+8.5  Ready-made documents
+Ready-made documents turn the paper forms a shop types every day into fill-and-print documents: the shop fills the person's details into a form, and the system produces the finished document in the correct layout.
+•	FR-TOOL-08 — The MVP Must ship ready-made document types for, at minimum: land deed / agreement-style documents (dolil), job and general applications (abedon), and certificates of attestation (prottoyon potro). Each type is a template in the Document and form layouts category of the template library (Section 8.14), so the Admin can add more types without a code change.
+•	FR-TOOL-09 — Each document type Must present a simple form (names, father's / mother's name, address, dates, subject and body fields as the type needs), a live preview, and export as a print-ready PDF on the correct paper size. Filled data Must save to the customer's workspace with the finished document, so the same document can be corrected and reprinted.
+8.6  Government application photo and signature
+Government job and admission applications in Bangladesh require a photo and a signature at exact pixel sizes with a maximum file size. This tool produces both, for one person or for many at once.
+•	FR-TOOL-10 — Photo: upload or capture a photo, crop it with a guided crop locked to a square ratio, and export it at exactly 300×300 pixels. Signature: upload a signature image (or a photo of a signature on paper), crop it with a guided crop, clean the background to white, and export it at exactly 300×80 pixels. Both sizes are Admin-editable presets (Section 11), with 300×300 and 300×80 as the defaults.
+•	FR-TOOL-11 — Each export Must meet a KB limit: the shop picks a preset target (for example under 100 KB for the photo) or types a custom maximum KB, and the tool Must compress until the file is at or under the limit, then show the final pixel size and KB size before download. If the limit cannot be met without destroying the image, the tool Must say so plainly instead of exporting a broken file.
+•	FR-TOOL-12 — Bulk mode: the shop Must be able to process many photos and signatures in one batch (one folder / multi-select upload), apply the same size and KB rules to all of them, see a per-file result list (name, pixels, KB, pass/fail), fix or skip failures, and download the whole batch as one ZIP file with clear file names. Each person's photo and signature Must save to their customer workspace when a customer is attached to the batch row.
+8.7  Bijoy–Unicode converter
+•	FR-TOOL-13 — Text conversion: the shop Must be able to paste or type text and convert it in both directions — Bijoy (ANSI) to Unicode and Unicode to Bijoy — with one-tap copy of the result and download as a text file. Conversion Must handle the standard Bijoy character and conjunct (juktakkhor) mappings used by common Bijoy keyboards.
+•	FR-TOOL-14 — Word file conversion: the shop Must be able to upload a Word (.docx) file, choose the direction, and download a converted .docx in which the text is converted and the document's formatting is preserved on a best-effort basis: paragraph structure, headings, bold and italic, lists, tables and page layout Must carry over, and fonts Must be mapped (Bijoy fonts such as SutonnyMJ to a Unicode Bangla font in one direction, and the reverse mapping in the other). The converted file Must save to the customer's workspace alongside the original.
+Honest limit:  Text conversion is reliable. Formatting preservation inside .docx is best-effort: a .docx stores text in runs that can split a single conjunct character across runs, so a small number of words in complex documents may convert imperfectly or lose a formatting detail. The tool Must therefore offer a side-by-side preview of the converted text before download, and the shop checks it before printing or submitting. This limit is stated in the tool itself, not hidden.
+
+8.8  PDF tools — seven tools
+The PDF suite runs on the server with the libraries in Section 12, because phone browsers cannot reliably rewrite PDF files. Uploaded PDFs are processed privately, are never shared, and the result saves to the customer's workspace.
+#	Tool	What it does
+1	Merge PDF	Combine two or more PDF files into one, in the order the shop sets.
+2	Split PDF	Split one PDF into separate files by page range, or one file per page.
+3	Reorder pages	Drag pages into a new order and save the rearranged PDF.
+4	Compress PDF	Reduce the PDF file size to a chosen level (screen / print quality), showing before and after sizes.
+5	PDF to image	Export each page as a JPG or PNG image at a selectable quality.
+6	PDF to text	Extract the text of a text-based PDF into an editable, downloadable text / Word file. Scanned-image PDFs are routed to OCR (Section 8.13) instead.
+7	Add page numbers	Stamp page numbers on every page, with position and format selectable.
+
+•	FR-TOOL-15 — Each PDF tool Must show the input file's page count and size before processing, show progress for large files, and state the output size after processing. Maximum upload size and page count are Admin settings (Section 11) with safe defaults, and exceeding them Must produce a clear message, not a failure.
+•	FR-TOOL-16 — Compress PDF depends on Ghostscript on the server (Section 12). If Ghostscript is not available on the hosting, the tool Must fall back to image re-encoding compression and Must label the expected reduction honestly; it Must never fail silently.
+8.9  Image resize
+•	FR-TOOL-17 — The shop Must be able to resize an image by exact pixels (width and height, with aspect-ratio lock) or by percentage, preview the result with its new dimensions and file size, and download it. Ready presets Must include the common job-application and admission sizes (including 300×300), and the shop's own used sizes Should be remembered. Bulk mode Must apply one resize rule to many images at once and download them as a ZIP.
+8.10  Image compression to a target KB
+•	FR-TOOL-18 — The shop Must be able to compress an image to a target file size by choosing 50 KB, 100 KB, 200 KB or a custom KB value. The tool Must adjust quality (and, only if the shop allows it, dimensions) until the output is at or under the target, and Must show the before and after KB and dimensions. Bulk mode Must apply one target to many images at once and download them as a ZIP, with a per-file pass/fail list.
+8.11  Image conversion (JPG / PNG / WebP)
+•	FR-TOOL-19 — The shop Must be able to convert images between JPG, PNG and WebP, one at a time or in bulk with a ZIP download. Converting to JPG Must flatten transparency onto a white background, and the quality for JPG / WebP output Must be selectable.
+8.12  Image to PDF
+•	FR-TOOL-20 — The shop Must be able to combine one or more images into a single PDF, laid out on A4 pages (one image per page, fitted to the page with margins, in the order the shop sets; a multi-image grid layout Should also be offered). Bulk work — several sets of images, one PDF per set — Must be supported with a ZIP download.
+8.13  Handwriting and printed text to editable document (OCR)
+•	FR-TOOL-21 — Upload a photo of handwritten or printed text, run free OCR in the browser (Tesseract.js, Section 12), show the recognised text in an editable box for correction, and export the corrected text to Word (.docx) and PDF. The corrected text Must save to the customer's workspace.
+Honest limit:  Free OCR is good on clear printed text and fair on neat handwriting; it is not reliable on messy handwriting. The MVP therefore always shows the editable correction step and never presents OCR output as final without review. A paid, higher-accuracy OCR engine is a Phase 2 upgrade behind an Admin switch — it is not an MVP dependency.
+
+8.14  Template library — 10 ready-made categories and the shop's own templates
+Resolved with Decision D8: the product ships ready-made templates grouped in 10 categories, and every shop can also create its own template and save it for future use.
+#	Category	Used for
+1	Passport and stamp photo sheets	Ready photo-sheet layouts in standard sizes
+2	ID card layouts	Actual-size ID copy and card layouts
+3	CV and resume	The CV builder designs (Section 8.4)
+4	Certificates	Award, course and attestation (prottoyon) certificates
+5	Invitation cards	Wedding, birthday and event invitations
+6	Business cards	Visiting card designs
+7	Banners and posters	Shop banners, posters and notices
+8	Flyers and leaflets	Handbills, price lists and offers
+9	Social media posts	Facebook and social post designs
+10	Document and form layouts	Deeds (dolil), applications, forms and typed documents (Section 8.5)
+
+•	FR-TPL-01 — The template library Must show the 10 categories above with ready-made templates in each. The Super Admin Must be able to add, edit, deactivate and re-categorise system templates and categories from the Admin Panel.
+•	FR-TPL-02 — A shop Must be able to create its own template — from a blank layout or by copying a system template — edit it, save it under its own name, and reuse it in future jobs. A shop's own templates are private to that shop: no other shop can see or use them.
+•	FR-TPL-03 — Using a template to produce an output Must work from the job screen as well as from the library, and the finished output Must save to the customer's workspace like any other studio tool output.
+•	FR-TPL-04 — During the free trial, producing an output from a template counts as one use of that template feature toward the 15-use per-feature trial limit (Section 10.3). Browsing, previewing and editing a saved template do not count as a use.
+8.15  Rules common to all tools
+•	FR-TOOL-22 — Trial counting: one use of a tool means one completed output — one exported file, one print-ready sheet, one converted document, or one completed bulk batch (a ZIP counts as one use, however many files are inside it). Opening a tool, previewing, cropping and correcting do not count. Every tool counts toward its own per-feature trial cap of 15 uses (Section 10.3).
+•	FR-TOOL-23 — Bulk safety: bulk tools Must process files one by one with a visible progress list, Must keep working if one file fails (the failure is listed with its reason), and Must respect the Admin-set maximum files per batch and maximum file size.
+•	FR-TOOL-24 — Every tool Must be reachable within two taps from the Shop dashboard on a phone, grouped in a tools home screen that shows exactly the tools the shop's plan includes and that the Admin has published (Section 9.2). A tool outside the shop's plan Must show as locked with an upgrade message, not disappear silently.
+9  Functional requirements — Super Admin Panel
+•	FR-ADMIN-01 — Dashboard Must show: total shops, shops on trial, active paid shops, expired shops, new signups, platform revenue for the period, and payments awaiting confirmation.
+•	FR-ADMIN-02 — Shop management Must list every shop with plan, status and expiry, and Must support: view details, extend, ban, suspend, reactivate, and delete. There is no approval step — new shops are active on registration (Decision D7). Every ban, suspension or deletion Must be a proper-notice action: the Admin Must enter a reason, the shop Must receive the notice in its panel and by email (PHPMailer) stating the reason and the effective date, and the action, reason and notice Must be recorded in the activity log and the notices record. A suspended or banned shop cannot sign in, any saved login for it stops working, and its data is retained. Deletion follows the notice period set in Admin settings (Decision D14: 7 days) and needs a typed confirmation.
+•	FR-ADMIN-03 — Plan management Must allow creating and editing plan tiers, both duration prices, all limits and feature switches (Section 10), and Must allow deactivating a plan without breaking shops already on it.
+•	FR-ADMIN-04 — Payment management Must list every manual payment submission with shop, plan, duration, amount, method (bKash, Nagad, Upay or Rocket), the sender number the shop paid from, the transaction ID, and status (pending, confirmed, rejected). The Admin verifies each pending submission against the receiving account and Must be able to confirm or reject it: confirmation Must activate or extend the membership immediately and send the shop a confirmation email; rejection Must require a reason and notify the shop in its panel and by email so it can correct and resubmit. A transaction ID that was already submitted Must be flagged as a possible duplicate before the Admin confirms.
+•	FR-ADMIN-05 — Global settings (Section 11) Must be editable in the panel: trial days, currency, payment instructions and numbers, feature flags, maintenance mode, site name, logo, support contact, and landing-page headline texts.
+•	FR-ADMIN-06 — The Admin Must be able to view the activity log, search shops and payments, and export shop and payment lists as spreadsheets.
+•	FR-ADMIN-07 — Announcements: the Admin Should be able to post a notice that appears on every shop dashboard (for example, maintenance or an offer), with a start and end date.
+9.2  Tool management and publishing
+So the product can grow without a developer release for every change, the tools shown in the Shop Panel come from a tools registry (the tools table, Section 14), not from hard-coded menus. All built-in tools of Section 8 are registry entries. The Admin manages the registry; the Shop Panel renders whatever is published for the shop's plan.
+•	FR-ADMIN-08 — Tool registry: each tool entry Must hold a name in Bangla and English, an icon chosen from the Lucide or Font Awesome library (the entry stores the library name and the icon name, Section 16.1), a short description, the tool's route, a type (built-in tool, or a link tool that opens an Admin-set internal page or approved external service inside the panel), display order, an on/off (published) switch, the plans that include it, and whether it is available during the trial.
+•	FR-ADMIN-09 — Publishing: switching a tool on Must make it appear on the Shop tools home screen immediately for every shop whose plan includes it; switching it off Must remove it from the menu without deleting any shop data or saved outputs the tool produced. Changing a tool's plan gating Must affect new use immediately and Must never delete a shop's saved work.
+•	FR-ADMIN-10 — Link tools: the Admin Must be able to publish a link tool (for example a useful free web utility) with its URL, and the panel Must open it in a framed view or a new tab according to the entry's setting. Link tools Must be labelled so shops know they are leaving C.shop, and no customer file Must ever be sent to a link tool automatically.
+•	FR-ADMIN-11 — New fully built-in tools (new processing logic) are added by a code release and then published through the same registry — the registry is the publishing path, so a released tool needs no menu or permission code changes to go live (Phase 2 growth path, Section 5.2).
+9.3  Email and notifications (PHPMailer)
+•	FR-MAIL-01 — All system email Must be sent with PHPMailer over the SMTP account configured in Admin settings (host, port, encryption, sender name and sender email). The SMTP password Must be kept in the server environment configuration, never in code and never committed to the repository.
+•	FR-MAIL-02 — The system Must send email for: registration welcome, password reset, payment submitted (received), payment verified with the new membership expiry, payment rejected with the reason, trial ending soon, subscription expired, and ban / suspend / delete notices (FR-ADMIN-02). Each message Must also appear as an in-app notice, so a failed email never hides the event from the shop.
+•	FR-MAIL-03 — Failed email sends Must be logged and visible in the Admin Panel with the recipient and the error, so the Admin can spot a broken SMTP setup early.
+10  Plans, packages, trial and platform billing
+10.1  Package structure — exactly two durations
+There are three plan tiers and exactly two billing durations. A shop picks a tier and a duration; there is no monthly plan in the MVP.
+Plan tier	Who it is for	6 months	1 year
+Starter	A small single-counter shop starting digitally	Admin-set (starting default ৳499)	Admin-set
+Pro	A busy shop needing more staff, storage and jobs	Admin-set (starting default ৳899)	Admin-set
+Business	A high-volume shop needing the highest limits	Admin-set (starting default ৳1,099)	Admin-set
+
+The taka figures above are starting defaults taken from the reference product's published six-month prices, included only so the system is not empty on day one. They are not the product's fixed prices: every price — including the one-year price and any one-year discount — is set and changed by the Super Admin in the panel (Section 11). The one-year duration Should be priced with a discount against two six-month terms (Decision D3: starting recommendation 15%); the discount percentage is itself an Admin setting. Final limit numbers per tier are reviewed at Milestone M5 (Decision D15).
+10.2  What a plan controls
+Plan control	Meaning
+Staff accounts	Maximum staff accounts the shop can add.
+Storage	Maximum total uploaded file storage for the shop.
+Jobs per month	Maximum jobs created per calendar month (or unlimited).
+Customers	Maximum customer records (or unlimited).
+Feature switches	Which studio tools and reports the plan includes (for example, the PDF suite, the Bijoy converter, bulk tools, advanced reports). Feature switches read the tools registry (Section 9.2).
+Trial usage limit	Maximum uses of each feature during the free trial — 15 uses per feature (Decision D4), Admin-changeable.
+Support level	Label only in the MVP (for example, standard / priority).
+
+When a shop exceeds a plan limit, the system Must block only the action that exceeds the limit and Must show an upgrade message naming the limit. It Must never silently delete data or block sign-in because a limit was reached.
+10.3  Free trial and the lock lifecycle
+1.	Trial starts automatically at registration. Default length is 7 days; the number of days is an Admin setting and can differ for future signups without changing trials already running.
+2.	During the trial the shop gets the trial feature set chosen by the Admin (resolved with Decision D4: the Pro feature set), but every feature is capped at 15 uses across the whole trial. One use means one completed run of that feature that produces an output (FR-TOOL-22; Decision D13) — for example one passport sheet export, one CV export, one converted .docx, or one completed bulk ZIP. Opening a tool, previewing and correcting do not count; producing the output counts.
+3.	The dashboard shows days remaining from day one, and a reminder state in the last 2 days.
+4.	The dashboard and each tool also show the uses remaining for that feature (for example, 9 of 15 left). When a feature reaches 15 uses it locks for the rest of the trial with a clear upgrade message; the other features keep working until their own cap or the end of the trial. Paying for any plan removes the per-feature caps as soon as the Admin verifies the payment.
+5.	On expiry without payment, the shop enters the locked state: sign-in still works, existing customers, jobs and files can be viewed read-only, but creating or editing jobs, uploading files, using studio tools and downloading output are blocked, and a payment screen is shown.
+6.	Paying for any plan and duration unlocks the shop immediately on payment confirmation and sets the new expiry date (paid period added from the confirmation date, or from the current expiry if the shop renews early — Admin setting).
+7.	The Admin can extend a trial or a paid period manually for any shop, with the reason recorded in the activity log.
+10.4  Payment — manual mobile banking with Admin verification
+•	FR-PAY-01 — The MVP payment methods Must be manual mobile banking only: bKash, Nagad, Upay and Rocket (Decision D5). Each method is a record the Admin manages in Settings — Payments: method name, the receiving number money is sent to, account instructions for the shop, and an on/off switch. A method that is switched off Must disappear from the shop's payment screen immediately; switching methods on or off Must never affect payments already submitted.
+•	FR-PAY-02 — The payment flow Must be: the shop chooses a plan and a duration; chooses one of the enabled payment methods; sees that method's receiving number, the exact amount to send, and the instructions; sends the money from its own mobile banking account; then submits the number it sent from and the transaction ID. The submission Must be saved immediately as a pending payment in the Admin payment queue (FR-ADMIN-04), and the shop Must see a clear 'payment submitted — waiting for verification' state. There is no automated checkout and no payment gateway in the MVP.
+•	FR-PAY-03 — Every payment Must be recorded with shop, plan, duration, amount, method, sender number, transaction ID, status (pending, confirmed, rejected), the Admin who verified it, and timestamps. Rejected submissions Must stay visible in Admin with the rejection reason, not be deleted, and a transaction ID already used by a confirmed payment Must be flagged if it is submitted again.
+•	FR-PAY-04 — A shop Must be able to view its own subscription history: plan, duration, amount, status and expiry, with a downloadable invoice or receipt for confirmed payments.
+Why manual payment:  Manual mobile banking needs no merchant account, no gateway approval and no per-transaction gateway fee, so the product can launch and sell from day one with the four methods shops already use. The cost of that choice is the Admin's verification step, which is why the payment queue, the duplicate transaction ID flag and the email notices are Must-haves in this PRD. Automated gateway checkout is a Phase 2 upgrade (Section 5.2), not an MVP dependency.
+
+11  Configurability rule — nothing commercial is hard-coded
+This is a hard build rule, not a preference. If a value affects money, access, limits or availability, it lives in the database and is editable in the Super Admin Panel. Code contains no plan price, no trial length, no limit and no payment number.
+Must be Admin-changeable	Where it is set
+Trial length in days, trial feature set	Settings / Plans
+Every plan price for both durations, one-year discount	Plans
+All plan limits and feature switches	Plans
+Payment methods — bKash, Nagad, Upay, Rocket: receiving number, instructions, on/off switch per method	Settings — Payments
+Trial per-feature use limit (default 15) and trial feature set	Settings / Plans
+Tools registry: publish on/off, order, plan gating, trial availability, link-tool URLs	Tools
+Government photo / signature size presets and default KB targets	Settings — Tools
+PDF and bulk limits: max upload size, max pages, max files per batch	Settings — Tools
+SMTP server, sender name and email, and email texts (PHPMailer)	Settings — Email
+Saved-login (remember me) duration	Settings — General
+Currency, site name, logo, support contact (WhatsApp number and email, Decision D16)	Settings — General
+Maintenance mode and announcement notices	Settings / Announcements
+Staff-role permissions	Settings — Roles & Permissions
+Landing-page headline and pricing display	Settings — Content (pricing reads live plan data)
+
+•	FR-CFG-01 — The public pricing display Must read live plan data, so an Admin price change updates the landing page and the in-app upgrade screen at the same time.
+•	FR-CFG-02 — Changing a plan Must affect new purchases immediately. Shops already on that plan keep the terms they paid for until their next renewal, unless the Admin deliberately applies a change to existing shops.
+12  Third-party free APIs and libraries
+The MVP is designed to run with zero paid API dependency. Free tools below are the default choices; each has a fallback so a single free service changing its terms cannot break the product.
+Need	Default free choice	Fallback / note
+Image cropping	Cropper.js (browser, free)	Canvas-based manual crop
+Perspective / document clean-up	OpenCV.js or Canvas corner-correction (browser, free)	Manual corner drag with Canvas enhancement
+PDF generation (browser)	jsPDF + html2canvas	Server-side Dompdf / TCPDF
+PDF generation (server)	Dompdf or TCPDF (PHP, free)	Browser jsPDF export
+PDF merge / split / reorder / page numbers	FPDI + TCPDF (PHP, free)	No browser fallback — server feature
+PDF compression	Ghostscript (server binary, free)	Image re-encoding fallback, labelled honestly (FR-TOOL-16)
+PDF to image / PDF to text	Ghostscript or Poppler tools (server, free); PDF.js for browser preview	Server PHP extraction for text-based PDFs
+Image processing (browser)	Canvas API + a JS image library (free)	Server PHP GD processing
+Image processing (server)	PHP GD / Intervention Image	Browser Canvas processing
+Bulk ZIP downloads	JSZip (browser) or PHP ZipArchive (server)	Per-file downloads if ZIP fails
+OCR	Tesseract.js (browser, free, works offline after load)	Editable correction step is mandatory; paid OCR is Phase 2
+Bijoy–Unicode mapping	Open Bijoy/Unicode conversion mapping tables implemented in JS and PHP (free, no external service)	Text-only conversion if a .docx run cannot be mapped
+Word (.docx) read / write	PhpWord / a PHP docx library (free)	PDF-only export if the library is cut
+QR codes	endroid/qr-code (PHP) or a free QR library	Free QR API for non-critical uses only
+Cloud backup (optional)	Google Drive API free tier	Local server backup schedule (Section 17)
+Payments	Manual mobile banking: bKash, Nagad, Upay, Rocket	No gateway in the MVP; Admin verification activates the membership (Section 10.4)
+Email delivery	PHPMailer (PHP library) over the Admin-configured SMTP account	Failed sends are logged in Admin (FR-MAIL-03)
+Icons — interface (primary)	Lucide (free, open source) — loaded locally / via the project's own asset build, no paid licence	No emoji or hand-drawn substitute for a functional icon; if a Lucide glyph is missing, use Font Awesome for that slot (Section 16.1)
+Icons — brand, solid and extra glyphs	Font Awesome (free set) — brand icons (for example social / X), solid variants and glyphs Lucide does not provide	Free set only in the MVP; no Font Awesome Pro licence is required or assumed
+
+•	FR-API-01 — No customer photo or document Must be sent to a third-party API by default. Browser-side processing is preferred precisely because the file never leaves the shop's device; server-side PDF processing happens only on the product's own server.
+•	FR-API-02 — Any future external API that receives shop data Must sit behind an Admin feature switch, off by default, with the data sent described in the Admin Panel.
+13  Technology stack and architecture
+Layer	Choice
+Language (server)	PHP (version fixed at build start, current stable supported by the hosting)
+Database	MySQL, with prepared statements throughout — no raw string-built queries
+Front end	Tailwind CSS, vanilla JavaScript plus the libraries in Section 12; no heavy front-end framework in the MVP. Theming uses Tailwind's class-based dark mode (a dark class / data-theme attribute on the root element) driven by CSS variables for the Section 16.2 palettes, so System, Light and Dark all come from one stylesheet — no separate dark stylesheet to maintain.
+Architecture	One PHP application, two panel areas (admin / shop), shared services for auth, RBAC, billing, files, mail and the tools registry; multi-tenant by shop identifier on every shop-owned table
+Framework	Pure PHP, no framework (resolved with Decision D2): structured plain PHP with a small shared core for routing, authentication, RBAC, billing, files and mail. Composer is used only to install libraries such as PHPMailer, FPDI and PhpWord.
+Email	PHPMailer over SMTP — every transactional email in the product goes through one mail service in the codebase (Section 9.3). Email goes from a dedicated SMTP mailbox on the product domain (Decision D12).
+Server tools	Ghostscript and Poppler are used where the hosting provides them (PDF compression, PDF-to-image); every feature that uses them has the fallback stated in Section 12, so shared hosting without them still launches.
+Hosting target	Standard PHP/MySQL hosting (shared hosting for launch is acceptable; VPS preferred as shops grow). Launch starts on a subdomain of the existing hosting and moves to the product's own domain at launch (Decision D11).
+Repository	GitHub repository nbappi773-max/meme-studio; production-type structure with a versioned SQL install file, environment config outside code, and a README with setup steps
+Icons	Lucide (primary interface icons) and Font Awesome free set (brand, solid and extra glyphs), used throughout the full web app under the rules in Section 16.1. Icon assets are self-hosted with the app where the licence allows, so icons still load on slow or offline-prone connections.
+Theme	Per-user theme preference — System / Light / Dark — set on the Profile / Settings page (Section 7.7), stored on the user account and mirrored in the browser for a no-flash first paint, and resolved from the device's prefers-color-scheme when set to System (Section 16.2).
+
+Secrets and credentials (database password, SMTP password) Must live in environment / config outside the public web folder and Must never be committed to the GitHub repository. The repository ships an example config file with placeholder values only.
+13.1  Public URL rule (mandatory) — SITE_URL, APP_ROOT and url()
+One public URL value drives every browser-facing URL in the product. This rule is mandatory for the MVP build and for every later change. It is what lets the same code run on local XAMPP, at a production domain root, and in a production subfolder with no source-code URL changes.
+define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost/meme', '/'));
+define('APP_ROOT', dirname(__DIR__));
+
+function url(string $path = ''): string {
+    return SITE_URL . '/' . ltrim($path, '/');
+}
+Why:
+•	SITE_URL is the browser/public URL.
+•	APP_ROOT is the server filesystem root.
+•	url() generates all browser-facing URLs consistently.
+•	Local, production-root and production-subdirectory deployments must work without source-code URL changes.
+Examples — one value per environment, in .env:
+SITE_URL=http://localhost/meme
+SITE_URL=https://example.com
+SITE_URL=https://example.com/meme
+Requirements:
+•	FR-URL-01: All links, assets, form actions, redirects and AJAX/API URLs must use url() or a server-provided SITE_URL value.
+•	FR-URL-02: Never hard-code /meme/, localhost URLs or production URLs in application links.
+•	FR-URL-03: Filesystem operations must use APP_ROOT, not SITE_URL.
+•	FR-URL-04: The same code runs unchanged at SITE_URL=http://localhost/meme, https://example.com and https://example.com/meme.
+Implemented in the MVP build (M8): config/config.php reads SITE_URL (APP_URL is still accepted as a fallback), public/index.php defines SITE_URL and APP_ROOT, url() in app/Core/Helpers.php builds pretty URLs from SITE_URL and accepts an optional $query array for query strings (for example the password-reset token), and the project-root .htaccess forwards the project-root URL into public/ so no DocumentRoot change is needed and no /public appears in the URL.
+14  Data model
+Core tables for the MVP. Every shop-owned table carries shop_id and is indexed on it. This list is the minimum; the build may add join and log tables, but may not remove a table here without a PRD change.
+Table	Purpose / key fields
+users	All sign-in accounts: shop_id (nullable for Super Admin), role_id, name, mobile, email, password hash, status, last login, theme_preference (system / light / dark, default system — Section 7.7), language preference
+roles / permissions / role_permissions	RBAC data: role name, permission keys, and which role holds which permission
+shops	One row per shop: owner user, shop name, address, logo, status, trial ends at, current plan and expiry
+plans	Plan tiers: name, both duration prices, discount, limits (staff, storage, jobs, customers), feature JSON, active flag
+subscriptions	Shop's plan history: plan, duration, amount, starts at, expires at, status
+payments	Platform payments: shop, subscription, amount, method, sender number, transaction ID, status, verified by, timestamps
+payment_methods	Manual payment methods: name (bKash / Nagad / Upay / Rocket), receiving number, instructions, enabled flag, display order
+tools	The tools registry: key, Bangla and English names, icon (icon_library: lucide / fontawesome, plus the icon name), description, route, type (built-in / link), link URL, display order, published flag, plans included, trial availability
+feature_usage	Per-shop, per-feature use counters keyed by tool key — enforces the trial cap of 15 uses per feature and any later plan usage limits
+template_categories / templates	The 10 ready-made template categories and the system templates inside them
+shop_templates	Each shop's own saved templates: shop_id, name, category, layout data — private to that shop
+customers	Shop's customers: shop_id, name, mobile, address, note, last visit at
+work_outputs	Every saved piece of work: shop_id, customer_id, job_id (nullable), tool key, title, input and output file references, settings JSON, created by, created at — the index of the customer workspace
+services	Shop's own price list: shop_id, name, unit, default price, active flag
+jobs / job_items	Jobs with status, totals, paid and due; items with service, quantity and price
+files	Stored files: shop_id, customer_id, job_id, stored path, original name, type, size
+remember_tokens	Hashed saved-login tokens per user and browser, with expiry — powers the remember-me login (FR-SHOP-02)
+notices	Notices sent to a shop: type (ban / suspend / delete / announcement), reason, sent at, effective date — the proper-notice record for FR-ADMIN-02
+settings	Global key-value settings: trial, payment, tools, general, content — the Section 11 rule in data form
+activity_logs	Audit trail: actor, action, target, detail, timestamp
+
+15  Key user flows
+Flow A — Trial signup to first job
+1.  Owner registers with shop details; the account is active instantly with no Admin approval, the trial starts automatically, the dashboard shows 7 days remaining and 15 uses per feature, and a welcome email is sent.
+2.  Owner confirms the starter service list or edits prices.
+3.  Owner adds a customer, creates a job with two service items, and sees it in the queue as Pending.
+Flow B — Passport sheet, end to end
+1.  Staff opens the job, launches the passport tool, and uploads the customer's photo.
+2.  Staff crops to the passport ratio, picks the sheet size, and exports the print-ready PDF.
+3.  The photo and the sheet save to the customer's workspace; the job moves to Ready, then Delivered on hand-over.
+Flow C — Trial expiry, payment and unlock
+1.  Trial expires; the shop locks into read-only mode with the payment screen shown.
+2.  Owner chooses Pro, 1 year, selects a payment method (for example bKash), sends the amount to the receiving number shown for that method, and submits the sender number and the transaction ID.
+3.  The Admin verifies the submission in the payment queue and confirms it; the membership activates, the shop unlocks immediately with the new expiry date, and a confirmation email is sent to the shop.
+Flow D — Admin changes a price
+1.  Admin edits the Starter six-month price in Plans and saves.
+2.  The landing page, the upgrade screen and new checkout all show the new price immediately; existing paid shops are unchanged until renewal.
+Flow E — Returning customer
+1.  A customer who comes every week returns for a new application. Staff searches the customer's mobile number; the customer page opens with their saved photo, signature, documents and full history.
+2.  Staff taps 'new job' on the customer page and reuses the saved photo and signature — nothing is collected again.
+3.  The new output saves to the same customer page, and the job is completed as in Flow B.
+Flow F — Government application batch
+1.  Staff opens the government photo and signature tool in bulk mode and uploads a folder of photos and signatures for the day's applicants.
+2.  The tool sizes every photo to 300×300 and every signature to 300×80, compresses each under the KB limit, and lists any file that failed with its reason.
+3.  Staff downloads one ZIP with all finished files; each applicant's files also save to their customer page.
+Flow G — Admin publishes a new tool
+1.  Admin opens Tools in the Admin Panel and adds an entry: name, icon, description, route or link URL, the plans that include it, and trial availability.
+2.  Admin switches the entry to published.
+3.  The tool appears on the tools home screen of every shop on an included plan, with no code change and no redeploy.
+Flow H — User changes the theme
+1.  A user opens Profile / Settings and sees Theme set to System (the default). The app is currently following the device: a dark device shows the Dark theme, a light device shows the Light theme.
+2.  The user chooses Dark. The whole panel switches at once to the Dark palette (Midnight Black main, Electric Blue second, Sunset Orange accent) with no reload, and the choice is saved on their account and in the browser.
+3.  The user later chooses Light, or returns to System. Light uses the same palette with Off White as the main colour instead of Midnight Black. On the next visit — including a return through a saved login — the saved theme is already applied when the first screen appears.
+16  Responsive design and user experience
+•	FR-UX-01 — The interface Must be mobile-first and fully responsive: fully usable at 360 px width, on tablet, and on desktop, with no horizontal scrolling and no desktop-only step in any Must-have flow — including bulk tools, the PDF page reordering screen and the customer workspace.
+•	FR-UX-02 — Primary counter actions (new job, search customer, change status, open a studio tool) Must be reachable within two taps from the dashboard on a phone.
+•	FR-UX-03 — Studio tools Must work with touch: crop handles, sliders, drag-to-reorder and buttons sized for fingers, with a live preview before any export.
+•	FR-UX-04 — Forms Must keep entered data on validation error, show errors in plain Bangla (and English when selected) next to the field, and never lose a job's items because one field failed.
+•	FR-UX-05 — Pages Must remain usable on a slow mobile connection: image tools process locally in the browser where Section 12 allows, bulk batches show progress per file, and lists paginate instead of loading everything at once.
+•	FR-UX-06 — The design Must use Tailwind consistently — one design language across landing page, Shop Panel and Admin Panel — with the shop's own logo shown in its panel and receipts, and with the icon and theme rules in Sections 16.1 and 16.2 applied in both themes.
+16.1  Icon system — Lucide and Font Awesome
+The full web app — public landing page, Shop Panel and Super Admin Panel — uses two icon libraries, and no other icon source for functional icons. This is Decision D17 (Section 24).
+•	FR-ICON-01 — Two libraries, clear jobs. Lucide is the primary library for interface icons: navigation, buttons, actions, statuses and studio-tool icons. Font Awesome is used where Lucide has no suitable glyph — brand icons (for example social and X links), solid / filled variants, and extra symbols. Both libraries are used in the free sets; no paid icon licence is needed for the MVP.
+•	FR-ICON-02 — One icon, one library, everywhere. The same concept Must always use the same icon from the same library on every screen and in both themes (for example, Settings is always the same Lucide icon; a social link is always the same Font Awesome brand icon). A screen Must not mix a Lucide and a Font Awesome version of the same concept.
+•	FR-ICON-03 — No substitutes. Functional icons Must not be replaced by emoji, text characters, or hand-copied inline drawings when a Lucide or Font Awesome icon exists. Custom artwork is allowed only for the product logo, template artwork and illustrations — never for a button or menu action.
+•	FR-ICON-04 — Consistent size, colour and labels. Icons Must use the shared size scale (16 / 20 / 24 px) and inherit the current theme's colours (Section 16.2) — an icon Must never carry a hard-coded colour that disappears on Midnight Black or on Off White. An icon-only button Must have a tooltip and an accessible text label, and a tappable icon on a phone Must sit in a touch target of at least 44 px.
+•	FR-ICON-05 — Tool and template icons come from the same libraries. The icon stored on a tools-registry entry (FR-ADMIN-08) and on a template category Must be picked from Lucide or Font Awesome in the Admin Panel picker; the Shop Panel renders exactly that library's icon. Uploaded image files are not accepted as tool icons in the MVP.
+16.2  Theme system — System, Light and Dark
+Every user can change the theme from the Profile / Settings page (Section 7.7, FR-PROFILE-01 to FR-PROFILE-04). There are three options — System, Light and Dark — and two colour palettes. Both palettes come from the palette image the Product Owner supplied with this decision (reproduced below): a 60 / 30 / 10 palette of Midnight Black, Electric Blue and Sunset Orange. The percentages are the design proportion for how much of a screen each colour carries — main surfaces first, secondary elements second, accents last — not a pixel count to be measured.
+ 
+Palette supplied by the Product Owner: Midnight Black 60% (main), Electric Blue 30% (second), Sunset Orange 10% (accent).
+Dark theme palette
+Role	Colour	Share	Used for
+Main	Midnight Black	60%	Page and panel backgrounds, main surfaces, sidebar / header background
+Second	Electric Blue	30%	Cards and secondary surfaces, links, selected / active states, secondary buttons, chart series
+Accent	Sunset Orange	10%	Primary call-to-action buttons, key highlights, badges and the one action a screen most wants tapped
+Light theme palette — the same palette, with Midnight Black replaced by Off White
+The Light theme Must not be designed as a separate palette. It is the palette above with exactly one change: the main colour, Midnight Black, is replaced by Off White. Electric Blue keeps the second role at 30% and Sunset Orange keeps the accent role at 10%.
+Role	Colour	Share	Used for
+Main	Off White	60%	Page and panel backgrounds, main surfaces, sidebar / header background
+Second	Electric Blue	30%	Cards and secondary surfaces, links, selected / active states, secondary buttons, chart series
+Accent	Sunset Orange	10%	Primary call-to-action buttons, key highlights, badges and the one action a screen most wants tapped
+•	FR-THEME-01 — Three options, System by default. Theme options are System, Light and Dark only. New accounts start on System. There is no per-shop theme in the MVP: the choice belongs to the signed-in user, so an Owner and a Staff member in the same shop may use different themes.
+•	FR-THEME-02 — Readable in both themes. Body text on Midnight Black Must be a light colour and body text on Off White Must be a dark colour, and every text / background and icon / background pairing in both themes Must meet normal contrast practice (WCAG AA for body text). Electric Blue and Sunset Orange Must never be the only way information is shown — a status also carries its icon and its word (FR-ICON-04).
+•	FR-THEME-03 — One accent action per screen. Sunset Orange is an accent at 10%: it marks the primary action and small highlights only. It Must not be used as a general background, a body-text colour, or for several competing buttons on one screen.
+•	FR-THEME-04 — Print and export stay on white. The theme changes screens only. Passport sheets, A4 documents, ID layouts, CVs, ready-made documents, receipts, exported PDFs and images, and the browser print view Must always render on a white background with print-safe colours, in both themes — a Dark-theme user still prints exactly the same file as a Light-theme user.
+•	FR-THEME-05 — No broken states in either theme. Every screen, modal, form error, locked / paywall state, empty state and the tools home screen Must be checked in both Dark and Light before a milestone is accepted (Section 19). An image or logo that only works on one background Must ship with a version for each theme or sit on a neutral surface that works on both.
+17  Non-functional requirements
+Area	Requirement
+Security	Passwords hashed with PHP's password_hash; prepared statements everywhere; protection against cross-site scripting, cross-site request forgery and session fixation; file-upload type and size checks on every tool; private file storage (FR-FILE-03).
+Performance	Normal panel pages load in under 3 seconds on a mid-range Android phone over 4G with typical shop data; browser-side tools respond without a server round-trip for cropping and layout; server-side PDF jobs show progress and complete a typical counter file (under 20 pages, under 10 MB) without a timeout.
+Bulk limits	Default maximums, all Admin-changeable: 50 files per bulk batch, 10 MB per image, 25 MB and 200 pages per PDF.
+Availability & backup	Automated database and file backup at least daily, retained at least 7 days, with a tested restore step documented before launch.
+Privacy	Shop data belongs to the shop. No shop file is used for any other purpose, no shop data is visible to another shop (Section 6), and no customer file is sent to a third party by default (FR-API-01).
+Browser support	Current Chrome on Android and desktop, plus current Edge / Firefox. The product is tested on Android Chrome first.
+Language	Bangla and English in the Shop Panel; language switch stored per user. Dates, numbers and currency display in taka (৳).
+Maintainability	Environment-based config, database migrations / versioned SQL, and a README covering install, upgrade and backup restore.
+Theme and icons	Theme switching is instant and client-side (no reload, no server round-trip to re-render); the saved theme is applied before first paint so there is no flash of the wrong theme. Both themes meet WCAG AA contrast for body text. Lucide and Font Awesome assets are self-hosted / bundled with the app so icons render on slow connections and add no per-page external request dependency.
+
+18  Deployment and environments
+•	Development: local XAMPP on the developer's Windows machine. Code is written and pushed to GitHub; PHP execution and visual testing happen locally and on the staging host, and this limitation is stated honestly at each build handover.
+•	Staging: a test subdomain with test shops, test payment submissions and the real SMTP setup, for acceptance testing (Section 19). Launch hosting starts on a subdomain of the existing hosting (Decision D11).
+•	Production: the live domain with the real receiving numbers for bKash, Nagad, Upay and Rocket entered only in Admin payment settings, SMTP credentials only in the server environment, HTTPS enforced, backups on (Section 17). Ghostscript / Poppler availability is checked at setup; the Section 12 fallbacks apply where they are absent.
+•	Release rule: no release goes live with test payment numbers, default admin passwords, or debug output enabled.
+•	Public URL: each environment sets only SITE_URL in .env (Section 13.1) — local XAMPP uses SITE_URL=http://localhost/meme; staging and production use their own public URL. No URL is hard-coded in code.
+19  Acceptance criteria and testing
+The MVP is accepted only when all of the following pass on staging, on both a phone (Android Chrome) and a desktop browser:
+•	A new shop registers and the 7-day trial starts; the dashboard shows the correct days remaining.
+•	During the trial, each feature stops at exactly 15 uses with a clear upgrade message while the other features keep working, and a verified payment removes the caps. A completed bulk ZIP counts as exactly one use.
+•	Trial expiry locks the shop into read-only mode; a manual payment submitted with a sender number and a transaction ID appears in the Admin queue, and Admin confirmation unlocks the shop with the correct new expiry — for both the 6-month and the 1-year duration. A rejected payment notifies the shop with the reason and does not unlock it, and a duplicate transaction ID is flagged.
+•	Admin changes a plan price, the trial length and a Staff permission; all three take effect with no code change, and the price change appears on the landing page.
+•	Two test shops cannot see each other's customers, jobs, files or saved work — including by editing a record ID in the address bar.
+•	A Staff account cannot open shop money settings, manage the subscription, or perform a permission the Admin has switched off.
+•	Customer workspace: work produced for a customer appears on that customer's page; searching a partial name or mobile number finds the customer with their last job; a new job started from the customer page reuses a saved photo without re-upload.
+•	Passport sheet, ID card (front and back on one A4 page) and A4 document tools each export a PDF at the correct physical size; the CV builder exports a PDF from each CV template without losing entered data when switching templates, and the saved CV data reopens for editing.
+•	Ready-made documents: a deed-style document, an application and an attestation certificate are each produced from their forms at the correct layout, and the filled data is saved on the customer's page.
+•	Government tools: a photo exports at exactly 300×300 pixels and a signature at exactly 300×80 pixels, each at or under the chosen KB limit with the final size shown; a bulk batch of mixed files downloads as one ZIP with a correct per-file pass/fail list.
+•	Bijoy converter: pasted text converts correctly in both directions, including common conjuncts; a formatted .docx (headings, bold, a table) converts with its structure intact and the preview step is shown before download.
+•	PDF tools: all seven pass — merge keeps page order, split produces the requested ranges, reorder saves the new order, compress produces a smaller file that opens correctly, PDF-to-image exports every page, PDF-to-text extracts a text-based PDF, and page numbers appear in the chosen position on every page.
+•	Image tools: resize by pixels and by percentage produces the exact requested dimensions; compression to 50 KB, 100 KB and 200 KB targets produces files at or under each target; JPG / PNG / WebP conversion round-trips in bulk; image-to-PDF places images on A4 pages in the set order.
+•	The template library shows all 10 categories with ready-made templates; a shop can create its own template, save it, and reuse it in a later job, and no other shop can see it.
+•	Tool publishing: the Admin publishes a new link tool and it appears in the Shop Panel for included plans only; unpublishing removes it from menus while previously saved outputs remain on customer pages.
+•	Each of bKash, Nagad, Upay and Rocket can be switched off in Admin and immediately disappears from the payment screen, while payments already submitted stay in the queue.
+•	With saved login on, a returning user in the same browser goes straight to the dashboard with no login; logging out, changing the password, or a ban or suspension ends that saved login.
+•	Welcome, password-reset, payment-verified, payment-rejected and suspension-notice emails are actually received through the PHPMailer SMTP setup.
+•	A suspended shop cannot sign in, has received the notice with the reason, and its data is unchanged when it is reactivated.
+•	OCR export produces an editable .docx and PDF from a clear printed-text photo, with the correction step shown before export.
+•	Storage and staff limits block only the exceeding action and show the upgrade message; no data is deleted.
+•	Daily shop report totals match the jobs created that day, including paid and due amounts.
+•	Backup restore is performed once on staging and the restored shop data is verified.
+•	Theme: on the Profile / Settings page a user can switch between System, Light and Dark; the change applies immediately with no reload, survives logout / login and a browser restart, and follows the user to a second browser after login. With Theme set to System, changing the device between light and dark switches the app live. No screen shows a flash of the wrong theme on load.
+•	Palettes: in Dark, main surfaces are Midnight Black with Electric Blue as the second colour and Sunset Orange only as the accent; in Light, the main surfaces are Off White and Electric Blue and Sunset Orange keep exactly the same roles. Printed and exported files (passport sheet, receipts, CV, PDFs) are identical on white in both themes.
+•	Icons: navigation, actions, statuses and tool icons render from Lucide, and brand / solid icons from Font Awesome, consistently for the same concept on every screen, visibly in both themes, with tooltips / accessible labels on icon-only buttons — and no functional icon is an emoji.
+20  Risks, assumptions and dependencies
+Risk / assumption / dependency	Impact and handling
+Free OCR is weak on messy handwriting	Handled in-product: mandatory correction step (Section 8.13); paid OCR is Phase 2, never promised in MVP marketing.
+Bijoy .docx conversion cannot preserve every formatting detail	Best-effort preservation with a mandatory preview (Section 8.7). Text conversion — the high-volume use — is reliable; complex documents are checked by the shop before use.
+Ghostscript may not exist on shared hosting	Checked at setup (Section 18); compression and PDF-to-image fall back as specified in FR-TOOL-16 and Section 12. A VPS removes the risk as the product grows.
+Bulk batches on low-end phones	Files are processed one by one with progress and per-file failure handling (FR-TOOL-23); batch and size maximums are Admin settings.
+Manual payment depends on how fast the Admin verifies	The payment queue is designed for daily use, with pending submissions counted on the Admin dashboard and a clear verification-pending state for the shop; the duplicate transaction ID flag (FR-PAY-03) protects against the same payment being claimed twice.
+Printed photo size / colour differs by printer	Tools export at true physical size and 300 DPI; acceptance includes a test print. Colour calibration itself is the shop printer's setting, out of scope.
+Shops use low-end phones and slow connections	Mobile-first, browser-side image processing, pagination (Section 16).
+Assumption: one branch per shop in the MVP	Multi-branch is Phase 2. The data model does not block adding it later.
+Assumption: the Admin verifies every payment manually in the MVP	By design (Decision D5): there is no automated verification in the MVP, so the queue, the duplicate flag and the email notices are Must-haves, not extras.
+Dependency: GitHub repository access at build start	The repository is fixed as nbappi773-max/meme-studio; the build begins once it is selectable by the build tools.
+
+21  Delivery plan for the GitHub MVP build
+The build proceeds in seven milestones, each pushed to the GitHub repository and testable on its own. The reviewer can stop or redirect after any milestone.
+Milestone	Deliverable
+M1 — Foundation	Pure-PHP project structure, database schema, authentication with saved login, RBAC, both panel shells, global settings, the tools registry, PHPMailer email service. Both panel shells include the Lucide / Font Awesome icon set and the System / Light / Dark theme from the start (Sections 16.1 and 16.2).
+M2 — Shop core and customer workspace	Customers and the customer workspace (saved work, search, history), services and price list, jobs and queue, files and storage limits, dashboard.
+M3 — Studio core tools	Passport sheet, ID card, A4 document tools; CV builder; ready-made documents; template library with 10 categories and shop-saved custom templates; OCR with Word/PDF export.
+M4 — Image, PDF and conversion suite	Government photo and signature with bulk and ZIP; image resize, KB compression, format conversion and image-to-PDF, all with bulk modes; the seven PDF tools; the Bijoy–Unicode text and .docx converter.
+M5 — Money	Shop ledger and reports; plans, trial lifecycle with the 15-use per-feature cap and the lock; manual payment methods (bKash, Nagad, Upay, Rocket) with Admin verification and membership activation. Plan limit numbers are finalised at this milestone (Decision D15).
+M6 — Admin complete	Shop management, payment queue, plan and settings screens, tool publishing screens, announcements, activity log, platform reports.
+M7 — Launch hardening	Public landing page with live pricing (signed-in users go straight to the dashboard), responsive polish on phone, tablet and desktop, security pass, backups, acceptance testing (Section 19), production setup guide.
+
+Testing note: the build environment cannot execute PHP locally, so each milestone is handed over with the exact local XAMPP / staging test steps, and milestone acceptance is based on those runs.
+22  Decisions resolved by the reviewer (D1–D10)
+The reviewer answered D1–D10 on 4 December 2026. This table is the resolved record, and every section above has been written to match it.
+ID	Decision	Resolution
+D1	Product name, presenter and repository	Product name: C.shop. Presented by OpenIntelix — https://x.com/openIntelix. GitHub repository: nbappi773-max/meme-studio.
+D2	Framework and email	Pure PHP (no framework), JavaScript libraries, and PHPMailer for all email.
+D3	One-year prices and discount	Accepted as recommended: a one-year discount set in Admin (starting recommendation: 15% off two 6-month terms), fully Admin-changeable.
+D4	Trial limits	A 7-day free trial, and each feature may be used at most 15 times during the trial (Section 10.3). The limit is an Admin setting.
+D5	Payment mode	Manual payment only in the MVP: bKash, Nagad, Upay and Rocket. The Admin can switch each method on or off and sets the receiving numbers. The shop selects a method, sends the money to the number shown, and submits its sender number and transaction ID; the submission is saved in the Admin payment queue; the Admin verifies it and the membership is activated (Section 10.4).
+D6	Language	Bangla + English switch in the Shop Panel.
+D7	Shop approval and moderation	No approval needed: a new shop is active immediately on registration. The Admin can ban, suspend or delete a shop account, always with proper notice — a stated reason, delivered in the panel and by email, and recorded (FR-ADMIN-02).
+D8	Templates	Ready-made templates in 10 categories in a template library, and a shop can create its own template and save it for future use (Section 8.14).
+D9	Receipts	Simple PDF / browser-print receipt in the MVP.
+D10	Landing page and saved login	One public landing page with live pricing and trial signup, for visitors. A signed-in user never lands on it: login goes straight to the dashboard, and the saved-login (remember me) option keeps the user signed in on that browser, so no login is needed on return until the saved login expires or is ended (FR-SHOP-02).
+
+23  Decisions resolved by the reviewer (D11–D16)
+The reviewer approved the recommended option for each of D11–D16 on 4 December 2026. This table is the resolved record; the recommendations are now requirements in the sections named.
+ID	Decision	Resolution
+D11	Launch domain and hosting	Start on a subdomain of the existing hosting and move to the product's own domain at launch (Sections 13 and 18).
+D12	Email sending account for PHPMailer	A dedicated SMTP mailbox on the product domain sends all system email (Sections 9.3 and 13).
+D13	What counts as one trial use	One completed output per feature — an export, a print-ready file, a saved result or one completed bulk batch; previews do not count (FR-TOOL-22, Section 10.3).
+D14	Notice period before account deletion	7 days' notice by email and in the panel, with the shop able to export its data in that period (FR-ADMIN-02).
+D15	Plan limit numbers (staff accounts, storage, jobs per month per tier)	The launch defaults live in the plans table and the numbers are reviewed and finalised at Milestone M5 (Section 21).
+D16	Support contact shown to shops	One WhatsApp number and one email address, set in Admin settings (Section 11).
+
+24  Decision resolved by the reviewer (D17) — Icons and theme system
+The reviewer gave this decision on 4 December 2026, with the palette image reproduced in Section 16.2. It is a Must for the MVP and is written as requirements in Sections 7.7, 16.1 and 16.2.
+ID	Decision	Resolution
+D17	Icon libraries and user theme (System / Light / Dark) with the supplied colour palette	Icons: Lucide icons and Font Awesome icons are used throughout the full web app — landing page, Shop Panel and Super Admin Panel — under the rules in Section 16.1 (Lucide primary for interface icons; Font Awesome for brand, solid and extra glyphs; free sets only). Theme: the Profile / Settings page lets every user change the theme, choosing System, Light or Dark (System by default, saved per user — Section 7.7). The Dark theme uses the supplied palette — Midnight Black 60% main, Electric Blue 30% second, Sunset Orange 10% accent. The Light theme uses the same palette with one change: Midnight Black is replaced by Off White (60% main); Electric Blue (30%) and Sunset Orange (10%) keep their roles (Section 16.2).
+25  Decision resolved by the reviewer (D18) — Public URL rule (SITE_URL / APP_ROOT / url())
+The reviewer gave this decision on 8 December 2026, together with the rename of the product to C.shop. It is a Must for the MVP and is written as requirements in Section 13.1.
+ID	Decision	Resolution
+D18	Public URL rule: one SITE_URL value, APP_ROOT for files, all links through url()	SITE_URL is the browser/public URL and APP_ROOT is the server filesystem root (Section 13.1). All links, assets, form actions, redirects and AJAX/API URLs are built with url() or a server-provided SITE_URL value; no /meme/, localhost or production URL is hard-coded in application links; filesystem operations use APP_ROOT, never SITE_URL. The same code runs unchanged at SITE_URL=http://localhost/meme, https://example.com and https://example.com/meme.
+26  Final confirmation — no open decisions
+With Sections 22, 23, 24 and 25, every decision this product raised has been answered. The final PRD therefore confirms:
+•	The product is C.shop, presented by OpenIntelix, built in the GitHub repository nbappi773-max/meme-studio.
+•	The technology is pure PHP and MySQL with JavaScript libraries, Tailwind CSS and PHPMailer — no framework, no paid API dependency at launch.
+•	The app is fully responsive: every flow works on phone, tablet and desktop, phone first.
+•	The MVP includes the complete confirmed tool suite (Section 8), the customer workspace (Section 7.2), both panels with RBAC (Section 6), the 7-day trial with 15 uses per feature, the 6-month and 1-year packages, and manual bKash, Nagad, Upay and Rocket payment with Admin verification (Section 10).
+•	Icons throughout the full web app are Lucide and Font Awesome, and every user can choose a System, Light or Dark theme from Profile / Settings — Dark on the Midnight Black / Electric Blue / Sunset Orange palette, Light on the same palette with Off White in place of Midnight Black (Decision D17, Sections 7.7 and 16).
+•	The Admin can change every commercial value and can publish new tools to shops without a code change (Sections 9.2 and 11).
+•	Every link, asset, form action, redirect and AJAX URL is built from the single SITE_URL value through url(), and all filesystem work uses APP_ROOT (Section 13.1, D18).
+•	There are no open decisions. The next step is the build, starting at Milestone M1, on the Product Owner's command.
+Appendix A  Screen inventory
+Area	Screens
+Public	Landing page with live pricing and trial signup (for visitors — signed-in users are redirected to their dashboard); register (instant activation, no approval); login with saved-login option; forgot / reset password
+Shop Panel	Dashboard; customers (list, add/edit, and the customer workspace page with details, history, saved work, files and dues); jobs (queue, create/edit, receipt); services & price list; tools home (all published tools for the plan); passport sheet; ID card; A4 document; CV builder; ready-made documents; government photo & signature (single and bulk); Bijoy–Unicode converter (text and .docx); PDF tools (merge, split, reorder, compress, to image, to text, page numbers); image resize; image KB compression; image conversion; image to PDF; OCR; template library (10 categories, my saved templates, create template); files; ledger & reports; staff accounts; subscription & payment (choose plan, pay, history); shop settings; locked / paywall screen; profile & settings (account details, language, and theme — System / Light / Dark)
+Admin Panel	Dashboard; shops (list, detail, extend / ban / suspend / delete with notice); plans (list, edit prices, limits, features); payments (verification queue, confirm / reject, history); payment methods (bKash / Nagad / Upay / Rocket numbers and on/off switches); tools registry (publish, order, plan gating, link tools); templates (categories and system templates); settings (general, payments, email / SMTP, trial, tools, content); roles & permissions; announcements; activity log; platform reports; admin profile & settings (account details and theme — System / Light / Dark)
+
+Appendix B  Glossary
+Term	Meaning in this product
+Shop / tenant	One independent studio business using the platform. All shop data is isolated by shop.
+Customer workspace	The one page per customer that holds all of that customer's details, jobs, files and saved work outputs.
+Job	One piece of counter work for a customer, made of one or more service items, with a status and a total.
+Tool	One entry in the tools registry — a built-in studio tool or an Admin-published link tool — shown in the Shop Panel when published for the shop's plan.
+Bulk	Processing many files in one batch under one set of rules, with a per-file result list and one ZIP download; a completed batch counts as one trial use.
+Bijoy / Unicode	Two ways of storing Bangla text: Bijoy (ANSI, used with Bijoy keyboards and fonts such as SutonnyMJ) and Unicode (the modern standard). The converter moves text and .docx files between them.
+Plan	A subscription tier (Starter, Pro, Business) defining price, limits and features.
+Duration / cycle	How long a purchase lasts: 6 months or 1 year. There is no monthly duration in the MVP.
+Trial	The free starting period (default 7 days) before a shop must pay; each feature may be used at most 15 times during the trial.
+Feature use	One completed run of a feature that produces an output (an export, a print-ready file, a saved result or one completed bulk batch). Previews do not count.
+Manual payment	The shop sends money to the platform's receiving number on bKash, Nagad, Upay or Rocket and submits the sender number and transaction ID; the Admin verifies it and activates the membership.
+Saved login	The remember-me option that keeps a user signed in on one browser until it expires or is ended.
+Template	A ready-made layout in one of the 10 library categories, or a shop's own saved layout, used to produce an output without rebuilding it each time.
+Locked state	Read-only state after trial or subscription expiry, until payment is confirmed.
+RBAC	Role-Based Access Control — permissions assigned to roles, roles assigned to users.
+Print-ready	A file at true physical size and up to 300 DPI that a shop can print without re-layout.
+Theme (System / Light / Dark)	The user's appearance choice on the Profile / Settings page. System follows the device colour scheme; Light and Dark fix the palette. Saved per user (Sections 7.7 and 16.2).
+Midnight Black / Off White	The main (60%) surface colour of a theme: Midnight Black in Dark, replaced by Off White in Light. Electric Blue (30%, second) and Sunset Orange (10%, accent) are the same in both themes.
+Lucide / Font Awesome	The two free icon libraries used for every functional icon in the app: Lucide for interface icons, Font Awesome for brand, solid and extra glyphs (Section 16.1).
+
